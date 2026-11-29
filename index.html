@@ -98,6 +98,9 @@ button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
 .side .desc{font-size:13px;opacity:.88;line-height:1.5;font-weight:400}
 .talk{position:fixed;inset:0;z-index:40;display:none;background:radial-gradient(120% 80% at 50% 20%,#2a3a30,#0b100d);cursor:pointer;user-select:none;-webkit-user-select:none}
 .talk.on{display:block}
+.talk .blk{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 1.4s;pointer-events:none;z-index:3}.talk.dark .blk{opacity:1}
+.tcard .hs{font:800 clamp(20px,5.5vw,26px)/1.6 "Shippori Mincho B1",serif;letter-spacing:.12em;margin:18px 0 0}
+@media(prefers-reduced-motion:reduce){.talk .blk{transition:none}}
 .tbg{position:absolute;inset:0;background:url(assets/title.jpg) center/cover;opacity:.14;filter:blur(2px)}
 .tskip{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));z-index:2;min-height:40px;padding:0 14px;font-size:13px;background:#0b110ecc;border:1px solid #ffffff30}
 .tcard{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px}.tcard.on{display:grid}
@@ -118,7 +121,7 @@ button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style></head><body>
 <div class="title" id="title"><div class="tf"><h2>戦国<br>タクティクス</h2><span class="seal">川中島の戦い</span><div class="tmenu"><button id="newStory">物語をはじめる</button><button id="contStory" class="sub2">つづきから</button><button id="freeBattle" class="sub2">自由合戦　川中島</button></div><small>物語：村上義清の戦いから、川中島へ</small></div></div>
-<div class="talk" id="talk"><div class="tbg"></div><button class="tskip" id="tskip">スキップ</button><div class="tcard" id="tcard"></div><div class="tbox" id="tbox"></div></div>
+<div class="talk" id="talk"><div class="tbg"></div><button class="tskip" id="tskip">スキップ</button><div class="tcard" id="tcard"></div><div class="tbox" id="tbox"></div><div class="blk"></div></div>
 <section class="scr" id="routeScr" style="display:none"><h2 class="sh">分かれ道</h2><p class="sp">どちらの側から、この先を見届けますか。もう一方は、あとから遊べます。</p>
 <div class="sides"><button class="side s1" data-route="takeda"><span class="done">見届けた</span><span class="mon">風</span><img src="assets/p_nobushige.jpg" alt=""><span class="tx"><b>武田編</b><small>空の城</small><span class="desc">武田晴信と弟・信繁が、主のいなくなった葛尾城に入る。戻ってくる村人を、城門まで送り届けよ。</span></span></button>
 <button class="side s0" data-route="uesugi"><span class="done">見届けた</span><span class="mon">毘</span><img src="assets/p_usami.jpg" alt=""><span class="tx"><b>上杉編</b><small>越後への道</small><span class="desc">長尾景虎の命を受けた宇佐美定満が、山道の義清を迎えに行く。残された家臣と村人を、越後への出口まで連れ出せ。</span></span></button></div>
@@ -198,7 +201,7 @@ function init(id){
   if(o.ld){u.hp+=e&&bon?24:8;u.atk+=e&&bon?4:2;u.def+=e&&bon?2:1}
   if(e&&mode==='story'&&SV&&SV.diff==='easy'){u.hp=Math.round(u.hp*.85);u.atk=Math.round(u.atk*.85);u.mag=Math.round(u.mag*.85)}
   u.arm=(o.t===PT&&pref[o.n])||DEFARM[o.c];u.bdef=u.def-ARM[DEFARM[o.c]].d;u.def=u.bdef+ARM[u.arm].d;
-  u.mhp=u.hp;u.mmp=u.mp;u.wt=0;u.rx=o.x;u.ry=o.y;u.rz=H[o.y][o.x];u.ox=0;u.oy=0;return u});
+  if(o.hpm){u.hp=Math.round(u.hp*o.hpm);u.def+=4}u.mhp=u.hp;u.mmp=u.mp;if(o.hpr)u.hp=Math.round(u.mhp*o.hpr);u.ret=!!o.ret;u.wt=0;u.rx=o.x;u.ry=o.y;u.rz=H[o.y][o.x];u.ox=0;u.oy=0;return u});
  prep();
 }
 const show=id=>{for(const k of ['sideScr','prepScr','battle','routeScr'])$('#'+k).style.display=k===id?'':'none';window.scrollTo(0,0)};
@@ -208,7 +211,7 @@ function prep(){phase='prep';cur=null;show('prepScr');
  $('#back').textContent=mode==='story'?'タイトルへ':'陣営を選び直す';
  const dv=$('#diffSel');dv.style.display=mode==='story'?'':'none';for(const b of dv.querySelectorAll('button'))b.classList.toggle('sel',((SV&&SV.diff)||'normal')===b.dataset.diff);
  const es=U.filter(u=>u.team===PT&&u.esc);
- $('#prep').innerHTML=U.filter(u=>u.team===PT&&!u.esc).map(u=>{const sp=SPRM[u.look]||(u.set==='u'?SPR:u.set==='t'?SPR1:u.noflag?(u.c==='nob'?SPRM:{}):SPRM)[u.look||u.c],img=PORT[u.name]?`<img src="${PORT[u.name]}" alt="">`:sp?`<img class="spr" src="${sp.f.src}" alt="">`:porH(u.name,'phs',u.team);
+ $('#prep').innerHTML=U.filter(u=>u.team===PT&&!u.esc).map(u=>{const sp=(u.look&&!CL[u.look]&&SPRM[u.look])||(u.set==='u'?SPR:u.set==='t'?SPR1:u.noflag?(u.c==='nob'?SPRM:{}):SPRM)[u.look||u.c],img=PORT[u.name]?`<img src="${PORT[u.name]}" alt="">`:sp?`<img class="spr" src="${sp.f.src}" alt="">`:porH(u.name,'phs',u.team);
   return `<div class="pr">${img}<div><b>${u.name}</b><span>${CL[u.c].n}・${WPN[u.c][0]}（重さ${WPN[u.c][1]}）</span><small>防${u.def}　総重量${wgt(u)}　行動の早さ ${quick(u)}${u.leader?'　総大将':''}</small></div><div class="seg">${Object.keys(ARM).map(k=>`<button data-i="${u.id}" data-k="${k}" class="${u.arm===k?'sel':''}">${ARM[k].t}<small>防+${ARM[k].d} 重${ARM[k].w}</small></button>`).join('')}</div></div>`}).join('')
   +(es.length?`<div class="pr"><div></div><div><b>送り届ける者</b><small>${es.map(u=>u.name).join('・')}（鎧は選べません）</small></div></div>`:'');
 }
@@ -223,6 +226,7 @@ $('#sideScr').addEventListener('click',e=>{const b=e.target.closest('[data-side]
 /* ---------- ステージ ---------- */
 const RS=a=>a.map(([n,c,t,x,y,f,o])=>({n,c,t,x,y,f,...(o||{})}));
 const TT={set:'t'},TTL={set:'t',ld:1};
+const MAP_HB=["111000000000","110000000000","100000000000","000000100000","000001110000","000000100000","000000000000","000000000000","000110000000","000110000000","0000000www00","000000wwww00"];
 const MAP_KZ=["444433221000","444433210000","444432100000","443321000000","332210000110","221100001221","110000012221","1000000ww110","000000www000","000110ww0000","001221000000","012221000000"];
 const TU={set:'u'};
 const STAGES={
@@ -233,13 +237,13 @@ const STAGES={
   lt:p=>p?'信玄、討死。武田勢は甲斐へ退いた…':'謙信、討死。上杉勢は越後へ退いた…'},
  uedahara:{id:'uedahara',campaign:1,name:'上田原の戦い',year:'1548年',map:["111000000011","110000000001","100000000000","000000000000","000000000000","ww0www0ww0ww","ww0www0ww0ww","000000000000","000000000000","000000000001","100000000011","110000000111"],
   col:['#3d7a52','#b3263b'],mon:['村','風'],rot:0,
-  roster:RS([['村上義清','sam',0,5,10,0,{ld:1,set:'u',look:'yoshikiyo'}],['村上の家臣','bus',0,4,10,0],['村上の槍足軽','ash',0,3,9,0],['村上の槍足軽','ash',0,7,9,0],['村上の弓足軽','arc',0,5,11,0],
+  roster:RS([['村上義清','sam',0,5,10,0,{ld:1,set:'u',look:'yoshikiyo'}],['村上の家臣','bus',0,4,10,0],['弥吉','ash',0,3,9,0,{ret:1}],['村上の槍足軽','ash',0,7,9,0],['藤七','arc',0,5,11,0,{ret:1}],
    ['板垣信方','sam',1,6,1,2,TTL],['甘利虎泰','sam',1,3,1,2,TT],['武田の槍足軽','ash',1,7,2,2,TT],['武田の弓足軽','arc',1,6,0,2,TT]]),
   win:{type:'leader',target:['板垣信方']},cond:()=>'上田原の戦い（1548年）　勝利：武田の先鋒大将・板垣信方を退ける ／ 敗北：村上義清の討死',
   wt:()=>'武田の先鋒を退けた！',lt:()=>'義清、討死。村上勢は崩れた…'},
  toishi:{id:'toishi',campaign:1,name:'砥石崩れ',year:'1550年',map:["555551000000","555551001100","555550011210","555550012210","555550001100","004000000000","003000000000","002000001100","001100001210","000110000110","000000000000","000000000000"],
   col:['#3d7a52','#b3263b'],mon:['村','風'],rot:0,
-  roster:RS([['村上義清','sam',0,2,3,2,{ld:1,set:'u',look:'yoshikiyo'}],['村上の家臣','bus',0,2,5,2],['村上の槍足軽','ash',0,1,4,2],['村上の槍足軽','ash',0,3,4,2],['村上の弓足軽','arc',0,0,4,2],['村上の弓足軽','arc',0,4,4,2],
+  roster:RS([['村上義清','sam',0,2,3,2,{ld:1,set:'u',look:'yoshikiyo'}],['村上の家臣','bus',0,2,5,2],['弥吉','ash',0,1,4,2,{ret:1}],['村上の槍足軽','ash',0,3,4,2],['藤七','arc',0,0,4,2,{ret:1}],['村上の弓足軽','arc',0,4,4,2],
    ['横田高松','sam',1,9,10,0,TTL],['武田の槍足軽','ash',1,8,9,0,TT],['武田の槍足軽','ash',1,10,9,0,TT],['武田の槍足軽','ash',1,7,10,0,TT],['武田の侍','sam',1,9,11,0,TT],['武田の弓足軽','arc',1,8,11,0,TT],['武田の弓足軽','arc',1,10,11,0,TT]]),
   win:{type:'hold',turns:8,goal:[2,5],label:'城門'},cond:()=>'砥石崩れ（1550年）　勝利：8ターン目の終わりまで城門を守り切る ／ 敗北：敵が城門に入る・村上義清の討死',
   wt:()=>'城門を守り抜いた！ 武田勢が退いていく。',lt:()=>'城門が破られた…'},
@@ -252,7 +256,7 @@ const STAGES={
   wt:()=>'村人たちが城門にたどり着いた。',lt:()=>'村人を守り切れなかった…'},
  echigo:{id:'echigo',campaign:1,name:'越後への道',year:'1553年',map:["001233444444","100123344444","210012334444","321001233444","432100123344","443210012334","444321001233","444432100123","444443210012","444444321001","444444432100","444444443210"],
   col:['#3d7a52','#b3263b'],mon:['村','風'],rot:0,
-  roster:RS([['村上義清','sam',0,6,6,2,{ld:1,set:'u',look:'yoshikiyo'}],['宇佐美定満','onm',0,3,3,2,{set:'u'}],['軒猿','nin',0,7,6,1,{set:'u'}],['村上の家臣','ash',0,7,7,2],
+  roster:RS([['村上義清','sam',0,6,6,2,{ld:1,set:'u',look:'yoshikiyo'}],['宇佐美定満','onm',0,3,3,2,{set:'u'}],['軒猿','nin',0,7,6,1,{set:'u'}],['村上の家臣','ash',0,7,7,2],['藤七','arc',0,5,5,2,{ret:1}],
    ['おきぬ','vil',0,4,4,3,{esc:1,look:'okinu'}],['小太郎','vil',0,5,4,3,{esc:1,small:1,look:'kotaro'}],['村上の老臣','vil',0,4,3,3,{esc:1}],
    ['追手の将','sam',1,11,11,0,TTL],['武田の槍足軽','ash',1,10,10,0,TT],['武田の弓足軽','arc',1,11,9,0,TT],['三ツ者','nin',1,10,11,0,TT]]),
   win:{type:'escort',goal:[0,0],label:'越後へ'},cond:()=>'越後への道（1553年）　勝利：おきぬ・小太郎・村上の老臣を越後への出口へ ／ 敗北：送り届ける者が倒れる・村上義清の討死',
@@ -266,7 +270,19 @@ const STAGES={
   roster:RS([['村上義清','sam',0,10,10,3,{ld:1,set:'u',look:'yoshikiyo'}],['宇佐美定満','onm',0,11,11,0,TU],['甘粕景持','ash',0,9,10,3,TU],['色部勝長','arc',0,11,10,0,TU],['軒猿','nin',0,10,11,0,TU],['越後の槍足軽','ash',0,8,10,3,TU],
    ['武田信繁','sam',1,3,2,2,TTL],['飯富虎昌','ash',1,4,4,2,TT],['馬場信春','ash',1,6,5,2,TT],['武田の弓足軽','arc',1,2,3,2,TT],['山本勘助','onm',1,1,2,2,TT],['三ツ者','nin',1,6,7,1,TT]]),
   win:{type:'reach',who:'村上義清',goal:[3,3],label:'城門'},cond:()=>'八幡の戦い（1553年・上杉編）　勝利：村上義清を葛尾城の城門まで進める ／ 敗北：村上義清の討死',
-  wt:()=>'義清が、葛尾城の門の前に立った。',lt:()=>'義清、討死…'}
+  wt:()=>'義清が、葛尾城の門の前に立った。',lt:()=>'義清、討死…'},
+ hachimanbara_t:{id:'hachimanbara_t',campaign:1,name:'八幡原の戦い',year:'1561年',map:MAP_HB,col:['#b3263b','#3a78c9'],mon:['風','毘'],rot:0,
+  roster:RS([['武田信繁','sam',0,6,6,3,{set:'t',ld:1,hpm:1.5}],['武田の侍','sam',0,7,5,1,TT],['武田の槍足軽','ash',0,6,7,2,TT],
+   ['弥吉','vil',0,4,5,0,{esc:1,set:'t',look:'ash',hpr:.6}],['源三','vil',0,5,4,0,{esc:1,set:'t',look:'ash',hpr:.5}],['与平','vil',0,4,4,0,{esc:1,set:'t',look:'ash',hpr:.5}],
+   ['村上義清','sam',1,10,10,0,{set:'u',look:'yoshikiyo'}],['藤七','arc',1,11,11,0],['越後の槍足軽','ash',1,11,10,0,TU],['越後の槍足軽','ash',1,9,11,0,TU],['軒猿','nin',1,11,9,0,TU]]),
+  win:{type:'escort',goal:[0,0],label:'本陣へ'},cond:()=>'八幡原の戦い（1561年・武田編）　勝利：負傷兵（弥吉・源三・与平）を全員、本陣へ撤退させる ／ 敗北：負傷兵が倒れる・武田信繁が倒れる',
+  wt:()=>'最後の負傷兵が、本陣への道を抜けた。',lt:()=>'負傷兵を逃がし切れなかった…'},
+ hachimanbara_u:{id:'hachimanbara_u',campaign:1,name:'八幡原の戦い',year:'1561年',map:MAP_HB,col:['#3a78c9','#b3263b'],mon:['毘','風'],rot:0,
+  roster:RS([['村上義清','sam',0,10,10,0,{ld:1,set:'u',look:'yoshikiyo'}],['藤七','arc',0,11,9,0,{ret:1}],['甘粕景持','ash',0,9,10,3,TU],['色部勝長','arc',0,11,11,0,TU],['軒猿','nin',0,10,11,0,TU],
+   ['越後の槍足軽','ash',0,6,7,1,TU],['越後の槍足軽','ash',0,7,8,1,TU],
+   ['武田信繁','sam',1,3,3,2,{set:'t',ld:1,hpm:1.5}],['弥吉','ash',1,5,5,1,TT],['武田の侍','sam',1,4,6,1,TT],['武田の槍足軽','ash',1,6,5,1,TT],['武田の弓足軽','arc',1,2,4,2,TT],['武田の鉄砲足軽','gun',1,4,2,2,TT]]),
+  win:{type:'leader',target:['武田信繁']},cond:()=>'八幡原の戦い（1561年・上杉編）　勝利：武田信繁を討ち、味方の退き口を開く ／ 敗北：村上義清の討死',
+  wt:()=>'信繁の隊が崩れ、退き口が開いた。',lt:()=>'義清、討死…'}
 };
 function distField(gx,gy){const D=[...Array(N)].map(()=>Array(N).fill(Infinity)),q=[[gx,gy]];D[gy][gx]=0;
  while(q.length){const[x,y]=q.shift();for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy;if(!inb(nx,ny)||WA[ny][nx]||D[ny][nx]<Infinity)continue;
@@ -275,7 +291,7 @@ const turnNo=()=>1+Math.floor(clock/12);
 function updTurn(){const W=ST.win;$('#turn').textContent=W.type==='hold'?`ターン ${Math.min(turnNo(),W.turns)} / ${W.turns}`:`ターン ${turnNo()}`}
 const porName=n=>{n=n.replace(/^.*の/,'');return n.length>3?n.slice(-2):n};
 const porH=(n,cls,t)=>PORT[n]?`<img class="${cls}" src="${PORT[n]}" alt="">`:`<div class="${cls} ph" style="background:${t===undefined?spkCol(n):TEAM[t]}">${porName(n)}</div>`;
-function spkCol(n){if(/^(村上|おきぬ|小太郎|村人)/.test(n))return '#3d7a52';if(/^(武田|山本|板垣|横田|甘利|飯富|馬場)/.test(n))return '#9e1f25';if(/^(長尾|宇佐美|上杉)/.test(n))return '#2f5aa8';return '#5a5248'}
+function spkCol(n){if(/^(村上|おきぬ|小太郎|村人)/.test(n))return '#3d7a52';if(/^(弥吉|藤七)$/.test(n))return '#3d7a52';if(/^(武田|山本|板垣|横田|甘利|飯富|馬場|源三|与平)/.test(n))return '#9e1f25';if(/^(長尾|宇佐美|上杉)/.test(n))return '#2f5aa8';return '#5a5248'}
 
 /* ---------- 物語 ---------- */
 const SCENES={
@@ -284,11 +300,18 @@ const SCENES={
   ['村上の家臣','武田の先鋒、こちらへ来ます'],
   ['村上義清','よし。ここで引けば、次は村が戦場になる'],
   ['村上の家臣','先鋒を率いるは板垣信方。あれを退ければ、武田の足は止まりましょう'],
+  ['*','村上勢の中に、幼なじみの二人がいた。槍足軽の弥吉と、弓足軽の藤七。'],
+  ['弥吉','ほら、半分'],
+  ['藤七','握り飯か。おまえの分がなくなるぞ'],
+  ['弥吉','帰ったら飯にしよう。残りは、そのときだ'],
   ['*','【動かし方】手番が来た武将の「移動」を押すと、動けるマスが青く光ります。行きたいマスをタップしてください。'],
   ['*','【攻撃】敵の近くで「攻撃」を押し、赤く光った敵をタップ。もう一度タップで攻撃します。敵の背後から攻めると大きな痛手を与えられます。'],
   ['*','勝利条件：武田の先鋒大将・板垣信方を退ける<br>敗北条件：村上義清の討死']],
  s1post:[['村上の家臣','板垣信方、討ち取りました！ 武田の先鋒、総崩れにございます'],
-  ['村上義清','深追いはするな。晴信は、また来る']],
+  ['村上義清','深追いはするな。晴信は、また来る'],
+  ['*','その夜。陣の隅で、弥吉と藤七は残りの握り飯を分けて食べた。'],
+  ['藤七','冷めても、うまいな'],
+  ['弥吉','生きて食うから、うまいんだ']],
  s2pre:[['@','1550年','砥石崩れ','信濃国・砥石城'],
   ['*','二年後。武田晴信はふたたび大軍で信濃へ攻め入り、村上方の砥石城を囲んだ。'],
   ['村上の家臣','殿、敵は城門ひとつに狙いを定めております'],
@@ -297,6 +320,8 @@ const SCENES={
   ['*','勝利条件：8ターン目の終わりまで城門を守り切る<br>敗北条件：敵が城門に入る／村上義清の討死']],
  s2post:[['村上の家臣','武田勢が引いていきます。これで二度目です'],
   ['村上義清','門を開けろ。日が暮れる前に、村の者を家へ帰してやれ'],
+  ['弥吉','藤七、生きてるか'],
+  ['藤七','ああ。今夜も飯だな'],
   ['*','武田勢は多くの将を失って退いた。のちに「砥石崩れ」と呼ばれる、晴信の大きな敗北である。']],
  inter:[['@','1551年','砥石落城','信濃国・砥石城'],
   ['*','翌年。武田方の真田幸隆が城内の者を味方に引き入れ、砥石城はわずか一日で落ちた。'],
@@ -307,6 +332,11 @@ const SCENES={
   ['村上の家臣','殿、鍵は置いていきましょう'],
   ['村上義清','帰ったとき、わしが開ける'],
   ['*','城下の者たちも、それぞれ山を越えて逃げはじめた。その中に、おきぬと小太郎という母子の姿があった。'],
+  ['藤七','弥吉、越後へ行く者たちは、おれが連れていく'],
+  ['弥吉','……おれは残る。おっ母が熱を出してる。動かせねえ'],
+  ['藤七','なら、おれが戻るまで待ってろ'],
+  ['弥吉','ああ。飯、二人分炊いとく'],
+  ['*','藤七は村人を連れて越後へ向かい、のちに上杉方に加わった。村に残った弥吉は、やがて武田の足軽になった。'],
   ['@','1553年','春日山城','越後国'],
   ['長尾景虎','武田を二度も退けたお方が、わしに何をお求めです'],
   ['村上義清','兵をお貸しくだされ。三度目は、わしが信濃へ帰る番です'],
@@ -315,6 +345,12 @@ const SCENES={
   ['*','村上義清が去った葛尾城に、武田晴信と弟の信繁が入った。城には、鍵のかかった門と、誰もいない屋敷が残されていた。'],
   ['武田信繁','兄上。明日、村の者が戻ってきたら、この門は開けますか'],
   ['武田晴信','開けろ。誰の家だったか、聞く必要もない'],
+  ['*','その夜、信繁は兵の名を一人ずつ呼び、傷の具合を聞いて回った。'],
+  ['武田信繁','源三、足の傷はどうだ'],
+  ['源三','へい。明日には歩けます'],
+  ['武田信繁','与平が、まだ戻らぬな'],
+  ['飯富虎昌','物見に出たまま、遅れております'],
+  ['武田信繁','戻ったら知らせよ。寝ていても起こせ'],
   ['*','翌日。山の向こうへ逃げていた村人たちが、城下へ戻りはじめた。越後まで逃れていたという母子、おきぬと小太郎の姿もある。'],
   ['武田信繁','兄上、村へ続く道に野伏りが出ております'],
   ['武田晴信','蹴散らせ。村の者は一人も欠かさず、城門まで連れてこい'],
@@ -325,6 +361,10 @@ const SCENES={
   ['武田信繁','門は開いている。家へお帰りなさい'],
   ['小太郎','母上、うちの屋根、まだあるかな'],
   ['*','信繁は、みずから門を押し開けた。'],
+  ['*','門の脇に、母を背負った若者が立っていた。'],
+  ['武田信繁','名は'],
+  ['弥吉','弥吉です。……村上様の足軽でした'],
+  ['武田信繁','弥吉。母御を家へ連れて帰れ'],
   ['武田晴信','信繁。越後から戻ってくるのは、あの親子だけではないぞ'],
   ['武田信繁','……村上殿ですか'],
   ['武田晴信','長尾景虎の兵を連れてな。鍵を持って出た男だ。必ず戻ってくる']],
@@ -341,16 +381,56 @@ const SCENES={
  t2_post:[['*','信繁は兵をまとめ、尾根の向こうへ退いた。'],
   ['*','振り返ると、城門の前に村上義清が立っていた。腰の鍵を外し、門を開ける。中から、おきぬと小太郎が駆け出してきた。'],
   ['武田信繁','……あの門は、やはり、あの男が開けるのですな'],
+  ['武田信繁','皆、戻ったか'],
+  ['飯富虎昌','源三が、まだ'],
+  ['武田信繁','待つ。源三の足では、遅れもしよう'],
+  ['*','半刻ののち、源三が足を引きずって戻ってきた。信繁はそれを見届けてから、馬に乗った。'],
   ['@','1553年 夏','躑躅ヶ崎館','甲斐国'],
   ['武田晴信','葛尾は取り返す。だが信繁、次に出てくるのは村上ではない'],
   ['武田晴信','越後の長尾景虎。あれが、みずから来る'],
-  ['@','1553年 8月','第一次<br>川中島の戦い','景虎、信濃へ　— つづく —']],
+  ['@','1553年 → 1561年','八年','川中島で、武田と長尾のにらみ合いが続いた']],
+ t4_pre:[['@','1561年 9月','八幡原の戦い','武田編　第四次川中島の戦い'],
+  ['*','晴信は出家して信玄と名乗っていた。霧の濃い朝、八幡原の武田本陣の前に、夜のうちに川を渡った上杉の大軍が現れた。'],
+  ['武田信繁','弥吉、母御の具合はどうだ'],
+  ['弥吉','へい。この戦が済んだら、顔を見せに帰ります'],
+  ['武田信繁','源三、与平。傷は浅いか'],
+  ['与平','歩けます。ですが、走れませぬ'],
+  ['伝令','信繁様！ 村上義清の隊が、こちらへ！'],
+  ['武田信繁','傷を負った者から退け。わしが前に立つ'],
+  ['弥吉','信繁様も'],
+  ['武田信繁','皆が戻ったら、わしも戻る'],
+  ['*','負傷兵も自分の手番で動かせます。左上の「本陣へ」のマスに入ると撤退できます。'],
+  ['*','勝利条件：信繁隊の負傷兵（弥吉・源三・与平）を全員、本陣へ撤退させる<br>敗北条件：負傷兵が倒れる／武田信繁が倒れる']],
+ t4_post:[['*','最後の負傷兵が、本陣への道を抜けた。'],
+  ['*','弥吉は振り返った。霧の中に、まだ信繁の旗が立っていた。'],
+  ['*','その手前に、村上方の弓足軽が倒れていた。藤七だった。'],
+  ['藤七','……弥吉か'],
+  ['弥吉','藤七。なんで、おまえが'],
+  ['藤七','おっかさんの熱は……下がったか'],
+  ['弥吉','下がった。もう畑に出てる'],
+  ['藤七','そうか。……よかった'],
+  ['*','藤七は、それきり何も言わなかった。'],
+  ['@','同じ日の夕刻','武田本陣','八幡原'],
+  ['武田信玄','信繁は、まだか'],
+  ['伝令','お預かりした兵は、皆、戻りました'],
+  ['武田信玄','……そうか。あいつは、そういう男だった'],
+  ['*','※武田信繁はこの戦いで討死しました。誰が討ったかには諸説あります。']],
+ t_end:[['@','秋','弥吉の家','信濃国・葛尾の村'],
+  ['*','戦が終わって、弥吉は村へ帰った。'],
+  ['弥吉の母','おかえり'],
+  ['弥吉','……ただいま'],
+  ['*','母は、膳に箸を並べた。'],
+  ['弥吉の母','藤七ちゃんのも置いとくよ。ここで食べるって、言ってたからね'],
+  ['弥吉','……ああ'],
+  ['!','hashi','箸が、二膳並んでいる。'],
+  ['@','','— 終 —','武田編']],
  u_pre:[['@','1553年','越後への道','上杉編　信濃と越後の境・山道'],
   ['*','時は少しさかのぼる。義清が葛尾城を出たと聞いた長尾景虎は、宇佐美定満に迎えを命じていた。'],
   ['*','宇佐美が山道で見つけたのは、家臣と、行き場をなくした村人たちを連れた義清だった。おきぬと小太郎の母子もいる。'],
   ['村上義清','わし一人を迎えに来たのなら、先に行ってくれ'],
   ['宇佐美定満','何人来るかは聞いておりませぬ。ここにいる方は、皆お連れします'],
   ['村上の家臣','殿、後ろから武田の追手が！'],
+  ['藤七','おきぬさん、小太郎、こっちだ。足元に気をつけろ'],
   ['村上義清','おきぬ、小太郎、わしらの後ろを離れるな'],
   ['*','送り届ける者も自分の手番で動かせます。左奥の出口のマスに入ると、無事に越後へ抜けられます。'],
   ['*','勝利条件：おきぬ・小太郎・村上の老臣を越後への出口へ送り届ける<br>敗北条件：送り届ける者が倒れる／村上義清の討死']],
@@ -375,23 +455,79 @@ const SCENES={
   ['おきぬ','お侍さま。本当に、開けてくださった'],
   ['小太郎','母上、うちの屋根、まだあるかな'],
   ['村上義清','見てこい。あったら、今夜はそこで眠れ'],
+  ['@','1553年 7月','ふたたび越後へ','信濃国・葛尾城'],
+  ['*','ふた月後。武田晴信は大軍で戻り、村上方の城を次々に落とした。'],
+  ['村上の家臣','殿、この城では支えきれませぬ'],
+  ['村上義清','……また、出るのか'],
+  ['*','義清は門を閉め、鍵を腰に差して、ふたたび越後へ退いた。'],
   ['@','1553年 夏','春日山城','越後国'],
-  ['宇佐美定満','武田は、ひと月もせぬうちにまた攻め寄せましょう'],
-  ['長尾景虎','わかっている。次は、この景虎が出る'],
-  ['@','1553年 8月','第一次<br>川中島の戦い','景虎、信濃へ　— つづく —']]
+  ['村上義清','景虎殿。城は、また武田の手に渡りました'],
+  ['長尾景虎','義清殿は、一度は門を開けた。次は、この景虎が出る'],
+  ['村上義清','わしも行きます。鍵は、まだここにある'],
+  ['*','この年から、長尾勢と武田勢は川中島で幾度もぶつかった。義清は、その後も長尾方として戦い続けた。'],
+  ['@','1553年 → 1561年','八年','川中島で、長尾と武田のにらみ合いが続いた']],
+ u4_pre:[['@','1561年 9月','八幡原の戦い','上杉編　第四次川中島の戦い'],
+  ['*','景虎は上杉の名跡を継ぎ、上杉を名乗っていた（のちの謙信）。妻女山に陣を敷いた上杉勢は、夜のうちに千曲川を渡った。'],
+  ['*','霧の濃い朝。上杉勢の前に、武田の大軍がいた。'],
+  ['軒猿','義清様！ 右手の隊が囲まれ、退く道をふさがれております'],
+  ['村上義清','退き口を開ける。前に立つのは誰だ'],
+  ['軒猿','武田信繁。信玄の弟にございます'],
+  ['藤七','……あの旗の下に、弥吉がいます'],
+  ['村上義清','藤七、行けるか'],
+  ['藤七','行きます。仲間を置いては帰れません'],
+  ['*','囲まれた味方（越後の槍足軽）は、マップの中ほどにいます。'],
+  ['*','勝利条件：武田信繁を討ち、味方の退き口を開く<br>敗北条件：村上義清の討死<br>（藤七は倒れても退却するだけです）']],
+ u4_post:[['*','霧が晴れるころ、信繁の隊は崩れた。囲まれていた味方は、開いた道を通って戻ってきた。'],
+  ['*','藤七は、川べりに倒れている男を見つけた。弥吉だった。'],
+  ['弥吉','……藤七か'],
+  ['藤七','しゃべるな'],
+  ['弥吉','越後へ連れてった子どもら……無事か'],
+  ['藤七','ああ。小太郎は、もう背がおれと同じだ'],
+  ['弥吉','そうか。……なら、いい'],
+  ['*','弥吉は、それきり何も言わなかった。'],
+  ['@','同じ日の夕刻','上杉の陣','八幡原'],
+  ['村上の家臣','殿、お手柄です。信繁を討ち取ったと、陣中その話で持ちきりです'],
+  ['村上義清','……そうか'],
+  ['村上の家臣','囲まれていた隊も、ほとんどが戻りました'],
+  ['村上義清','わしの隊で、戻らなかった者の名を言え'],
+  ['村上の家臣','……権六'],
+  ['村上義清','権六'],
+  ['村上の家臣','長吉。源太'],
+  ['村上義清','長吉。源太'],
+  ['*','義清は、名を一つずつ繰り返した。'],
+  ['*','※武田信繁はこの戦いで討死しました。誰が討ったかには諸説あり、この場面はそのうちの一説をもとにした創作です。']],
+ u_end:[['@','秋','弥吉の家','信濃国・葛尾の村'],
+  ['*','戦が終わって、藤七は葛尾の村を訪ねた。'],
+  ['弥吉の母','……おかえり'],
+  ['藤七','おっかさん。弥吉は'],
+  ['*','母は答えずに、膳に箸を並べた。'],
+  ['弥吉の母','あの子のも置いとくよ。ここで食べるって、言ってたからね'],
+  ['!','hashi','箸が、二膳並んでいる。'],
+  ['@','晩年','越後国',''],
+  ['*','義清は、ふたたび葛尾の城に戻ることはなかった。'],
+  ['*','ある夜。義清は、手元から古い鍵を取り出した。葛尾城の鍵だった。'],
+  ['*','義清は、それを机に置いた。'],
+  ['!','key'],
+  ['@','','— 終 —','上杉編'],
+  ['*','※葛尾城の鍵は、ゲーム用の創作です。']]
 };
-function talk(lines){return new Promise(res=>{let i=0;const T=$('#talk'),C=$('#tcard'),B=$('#tbox');T.classList.add('on');
- const step=()=>{if(i>=lines.length){T.classList.remove('on');T.onclick=null;$('#tskip').onclick=null;res();return}
+const HASHI='<svg viewBox="0 0 260 130" width="260" style="max-width:72vw" aria-hidden="true"><rect x="14" y="30" width="232" height="84" rx="8" fill="#4a2f1e"/><rect x="14" y="30" width="232" height="84" rx="8" fill="none" stroke="#6b4630" stroke-width="3"/><ellipse cx="88" cy="62" rx="26" ry="13" fill="#231c18"/><ellipse cx="172" cy="62" rx="26" ry="13" fill="#231c18"/><g stroke="#e3d2ab" stroke-width="3.2" stroke-linecap="round"><line x1="58" y1="92" x2="118" y2="87"/><line x1="58" y1="99" x2="118" y2="94"/><line x1="142" y1="92" x2="202" y2="87"/><line x1="142" y1="99" x2="202" y2="94"/></g></svg>';
+function keySnd(){try{const A=new(window.AudioContext||window.webkitAudioContext)(),t=A.currentTime;for(const[f,d,v]of[[1850,.32,.22],[2760,.2,.12],[640,.45,.18]]){const o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(A.destination);o.start(t);o.stop(t+d+.05)}}catch(_){}}
+function talk(lines){return new Promise(res=>{let i=0,done=false;const T=$('#talk'),C=$('#tcard'),B=$('#tbox');T.classList.add('on');T.busy=0;
+ const step=()=>{if(done)return;if(i>=lines.length){done=true;T.classList.remove('on','dark');T.busy=0;T.onclick=null;$('#tskip').onclick=null;res();return}
   const l=lines[i++];
+  if(l[0]==='!'){B.className='tbox';C.classList.add('on');
+   if(l[1]==='hashi'){C.innerHTML=`<div>${HASHI}<p class="hs">${l[2]}</p><div class="nx2">タップで進む</div></div>`;return}
+   if(l[1]==='key'){C.innerHTML='<div><p class="hs">――ことり。</p></div>';keySnd();T.busy=1;setTimeout(()=>{if(!done)T.classList.add('dark')},1100);setTimeout(()=>{if(done)return;T.busy=0;step();setTimeout(()=>T.classList.remove('dark'),600)},1100+1500+1800);return}}
   if(l[0]==='@'){C.innerHTML=`<div><div class="y">${l[1]}</div><h3>${l[2]}</h3><div class="pl">${l[3]||''}</div><div class="nx2">タップで進む</div></div>`;C.classList.add('on');B.className='tbox'}
   else if(l[0]==='*'){C.classList.remove('on');B.className='tbox on narr';B.style.borderTopColor='';B.innerHTML=`<p>${l[1]}</p><span class="nx">▼</span>`}
   else{C.classList.remove('on');B.className='tbox on';B.style.borderTopColor=spkCol(l[0]);B.innerHTML=`<div class="who">${porH(l[0],'tp')}<b>${l[0]}</b></div><p>「${l[1]}」</p><span class="nx">▼</span>`}};
- T.onclick=step;$('#tskip').onclick=e=>{e.stopPropagation();i=lines.length;step()};step()})}
+ T.onclick=()=>{if(!T.busy)step()};$('#tskip').onclick=e=>{e.stopPropagation();i=lines.length;step()};step()})}
 const SKEY='sengoku-t-story-v1';
 const loadSave=()=>{try{const s=JSON.parse(localStorage.getItem(SKEY));return s&&s.v===1?s:null}catch(_){return null}};
 const putSave=s=>{try{localStorage.setItem(SKEY,JSON.stringify(s))}catch(_){}};
 const COMMON=[['scene','s1pre'],['battle','uedahara'],['scene','s1post'],['scene','s2pre'],['battle','toishi'],['scene','s2post'],['scene','inter'],['route']];
-const ROUTE={takeda:[['scene','t_pre'],['battle','sorajiro'],['scene','t_post'],['scene','t2_pre'],['battle','hachiman_t'],['scene','t2_post'],['end']],uesugi:[['scene','u_pre'],['battle','echigo'],['scene','u_post'],['scene','u2_pre'],['battle','hachiman_u'],['scene','u2_post'],['end']]};
+const ROUTE={takeda:[['scene','t_pre'],['battle','sorajiro'],['scene','t_post'],['scene','t2_pre'],['battle','hachiman_t'],['scene','t2_post'],['scene','t4_pre'],['battle','hachimanbara_t'],['scene','t4_post'],['scene','t_end'],['end']],uesugi:[['scene','u_pre'],['battle','echigo'],['scene','u_post'],['scene','u2_pre'],['battle','hachiman_u'],['scene','u2_post'],['scene','u4_pre'],['battle','hachimanbara_u'],['scene','u4_post'],['scene','u_end'],['end']]};
 let SV=null,storyG=0,winCB=null,routeCB=null;
 async function story(){const my=++storyG;
  while(my===storyG){const st=(SV.route?ROUTE[SV.route]:COMMON)[SV.pos];
@@ -459,7 +595,7 @@ async function perform(u,ac,tx,ty){
  for(const t of tg){const f=forecast(u,u.x,u.y,t,ac);
   if(f.heal){t.hp=Math.min(t.mhp,t.hp+f.amt);pop(t,'+'+f.amt,'#8dffa8');continue}
   if(Math.random()*100<f.hit){t.hp=Math.max(0,t.hp-f.amt);t.hurt=performance.now();pop(t,f.amt+(f.dn&&f.dn!=='正面'?' '+f.dn+'!':''),f.dn==='背後'?'#ffd56a':'#fff');
-   if(t.hp<=0){t.alive=false;t.dead=performance.now();kills++;setTimeout(()=>pop(t,'討死','#ff8a8a'),350)}}
+   if(t.hp<=0){t.alive=false;t.dead=performance.now();kills++;setTimeout(()=>pop(t,t.ret?'退却':'討死',t.ret?'#ffd56a':'#ff8a8a'),350)}}
   else pop(t,'MISS','#b9c2d0')}
  await sleep(650);
  if(u.alive){u.exp+=20+kills*30;if(u.exp>=100){u.exp-=100;u.lv++;u.mhp+=4;u.hp+=4;u.atk+=2;u.def+=1;u.mag+=2;pop(u,'LEVEL UP!','#9fd8ff');await sleep(500)}}
@@ -634,7 +770,7 @@ function drawUnit(u,t){
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,0,13,5,0,0,7);ctx.fill();
  ctx.translate(0,bob);ctx.scale(flip,1);if(u.small)ctx.scale(.78,.78);
  if(!u.alive&&!u.escaped)ctx.rotate(Math.min(1,(t-u.dead)/500)*1.2);
- const sp=SPRM[u.look]||(u.set==='u'?SPR:u.set==='t'?SPR1:u.noflag?(u.c==='nob'?SPRM:{}):SPRM)[u.look||u.c],ok=i=>i&&i.complete&&i.naturalWidth;
+ const sp=(u.look&&!CL[u.look]&&SPRM[u.look])||(u.set==='u'?SPR:u.set==='t'?SPR1:u.noflag?(u.c==='nob'?SPRM:{}):SPRM)[u.look||u.c],ok=i=>i&&i.complete&&i.naturalWidth;
  if(sp&&ok(sp.f)){const back=!front&&ok(sp.b),img=back?sp.b:sp.f,ax=back?sp.ba:sp.fa,h=back?sp.hb:sp.hf,w=h*img.naturalWidth/img.naturalHeight;
   ctx.save();if(back)ctx.scale(-1,1);ctx.drawImage(img,-ax*w,-h+3,w,h);ctx.restore()}
  else{
