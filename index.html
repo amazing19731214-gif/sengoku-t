@@ -106,7 +106,7 @@ const SK={fire:{n:'火計',mp:12,r:[1,4]},heal:{n:'加持祈祷',mp:8,r:[0,3]}};
 const LOOK={sam:{b:'#5a3f33',h:'kabuto',c:'#2e2a28'},bus:{b:'#7a2a24',h:'kabuto',c:'#1f1c1b'},ash:{b:'#5a5048',h:'jingasa',c:'#2e2c2a'},arc:{b:'#6b5a40',h:'band'},gun:{b:'#54504a',h:'jingasa',c:'#3a3632'},onm:{b:'#ece6d4',h:'eboshi'},sou:{b:'#d8d0be',h:'hood',c:'#ece6d8'},nin:{b:'#2a2c33',h:'mask',c:'#24262c'}};
 const LOOKX={kenshin:{b:'#2a3550',h:'hood',c:'#f2efe6'},shingen:{b:'#8a1f1a',h:'kabuto',c:'#1f1c1b',mane:1}},MON=['毘','風'];
 const ld=src=>{const i=new Image();i.src=src;return i};
-const SPR={sam:{f:ld('assets/sam_f.png'),fa:.54,h:60},ash:{f:ld('assets/ash_f.png'),fa:.63,b:ld('assets/ash_b.png'),ba:.36,h:76}};
+const SPR={kenshin:{f:ld('assets/kenshin_f.png'),fa:0.351,hf:63.0,b:ld('assets/kenshin_b.png'),ba:0.644,hb:62.4},sam:{f:ld('assets/sam_f.png'),fa:0.576,hf:66.7,b:ld('assets/sam_b.png'),ba:0.42,hb:66.7},bus:{f:ld('assets/bus_f.png'),fa:0.647,hf:78.8,b:ld('assets/bus_b.png'),ba:0.362,hb:78.7},arc:{f:ld('assets/arc_f.png'),fa:0.629,hf:80.0,b:ld('assets/arc_b.png'),ba:0.339,hb:79.3},onm:{f:ld('assets/onm_f.png'),fa:0.479,hf:63.7,b:ld('assets/onm_b.png'),ba:0.441,hb:63.2},sou:{f:ld('assets/sou_f.png'),fa:0.567,hf:79.9,b:ld('assets/sou_b.png'),ba:0.419,hb:79.7},ash:{f:ld('assets/ash_f.png'),fa:0.652,hf:78.8,b:ld('assets/ash_b.png'),ba:0.344,hb:77.3}};
 const PORT={'柿崎景家':'assets/p_kakizaki.png'};
 const ARM={light:{t:'軽装',n:'腹巻',w:2,d:0},mid:{t:'標準',n:'胴丸',w:8,d:4},heavy:{t:'重装',n:'当世具足',w:16,d:9}};
 const WPN={sam:['打刀',6],bus:['大薙刀',12],ash:['素槍',8],arc:['和弓',4],gun:['火縄銃',10],onm:['軍配',2],sou:['薙刀',8],nin:['忍刀',3]};
@@ -350,8 +350,8 @@ function drawUnit(u,t){
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,0,13,5,0,0,7);ctx.fill();
  ctx.translate(0,bob);ctx.scale(flip,1);
  if(!u.alive)ctx.rotate(Math.min(1,(t-u.dead)/500)*1.2);
- const sp=u.team===0&&!u.look&&SPR[u.c],ok=i=>i&&i.complete&&i.naturalWidth;
- if(sp&&ok(sp.f)){const back=!front&&ok(sp.b),img=back?sp.b:sp.f,ax=back?sp.ba:sp.fa,h=sp.h,w=h*img.naturalWidth/img.naturalHeight;
+ const sp=u.team===0&&SPR[u.look||u.c],ok=i=>i&&i.complete&&i.naturalWidth;
+ if(sp&&ok(sp.f)){const back=!front&&ok(sp.b),img=back?sp.b:sp.f,ax=back?sp.ba:sp.fa,h=back?sp.hb:sp.hf,w=h*img.naturalWidth/img.naturalHeight;
   ctx.save();if(back)ctx.scale(-1,1);ctx.drawImage(img,-ax*w,-h+3,w,h);ctx.restore()}
  else{
  const robe=u.c==='onm'||u.c==='sou',h=L.h;
