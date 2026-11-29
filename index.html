@@ -29,6 +29,7 @@ canvas{display:block;width:100%;touch-action:none;cursor:grab}
 .panel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;margin-top:8px}
 .card{background:var(--card);color:var(--cink);border-radius:12px;padding:10px 12px;border-top:5px solid var(--blue);min-height:120px}
 .card.en{border-top-color:var(--red)}
+.por{float:left;width:64px;height:64px;margin:0 10px 2px 0;border-radius:10px;background:#0000000f;object-fit:contain}
 .nm{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .nm b{font:800 18px "Shippori Mincho B1",serif}
 .nm span{font-size:13px;color:#5d574d}
@@ -94,6 +95,9 @@ const CL={
 const SK={fire:{n:'火計',mp:12,r:[1,4]},heal:{n:'加持祈祷',mp:8,r:[0,3]}};
 const LOOK={sam:{b:'#5a3f33',h:'kabuto',c:'#2e2a28'},bus:{b:'#7a2a24',h:'kabuto',c:'#1f1c1b'},ash:{b:'#5a5048',h:'jingasa',c:'#2e2c2a'},arc:{b:'#6b5a40',h:'band'},gun:{b:'#54504a',h:'jingasa',c:'#3a3632'},onm:{b:'#ece6d4',h:'eboshi'},sou:{b:'#d8d0be',h:'hood',c:'#ece6d8'},nin:{b:'#2a2c33',h:'mask',c:'#24262c'}};
 const LOOKX={kenshin:{b:'#2a3550',h:'hood',c:'#f2efe6'},shingen:{b:'#8a1f1a',h:'kabuto',c:'#1f1c1b',mane:1}},MON=['毘','風'];
+const ld=src=>{const i=new Image();i.src=src;return i};
+const SPR={sam:{f:ld('assets/sam_f.png'),fa:.54,h:60},ash:{f:ld('assets/ash_f.png'),fa:.63,b:ld('assets/ash_b.png'),ba:.36,h:76}};
+const PORT={'柿崎景家':'assets/p_kakizaki.png'};
 const ARM={light:{t:'軽装',n:'腹巻',w:2,d:0},mid:{t:'標準',n:'胴丸',w:8,d:4},heavy:{t:'重装',n:'当世具足',w:16,d:9}};
 const WPN={sam:['打刀',6],bus:['大薙刀',12],ash:['素槍',8],arc:['和弓',4],gun:['火縄銃',10],onm:['軍配',2],sou:['薙刀',8],nin:['忍刀',3]};
 const DEFARM={sam:'mid',bus:'heavy',ash:'mid',arc:'light',gun:'light',onm:'light',sou:'light',nin:'light'};
@@ -260,7 +264,7 @@ function showInfo(){
  let ex='';
  if(phase==='target'&&pend){const t=targetsOf(act,pend[0],pend[1]);
   ex='<div class="fc">'+t.map(v=>{const f=forecast(cur,cur.x,cur.y,v,act);return f.heal?`${v.name}：回復 <strong>${f.amt}</strong>`:`${v.name}：ダメージ <strong>${f.amt}</strong>　命中 ${f.hit}%${f.dn?'　'+f.dn:''}${v.team===cur.team?'（味方）':''}`}).join('<br>')+'</div>'}
- el.innerHTML=`<div class="nm"><b>${u.name}</b><span>${CL[u.c].n}　Lv${u.lv}${u.leader?'　指揮官':''}</span></div>
+ el.innerHTML=`${PORT[u.name]?`<img class="por" src="${PORT[u.name]}" alt="">`:''}<div class="nm"><b>${u.name}</b><span>${CL[u.c].n}　Lv${u.lv}${u.leader?'　指揮官':''}</span></div>
  <div class="row"><span>HP</span><div class="bar"><b style="width:${u.hp/u.mhp*100}%;background:#c23a3a"></b></div><em>${u.hp}/${u.mhp}</em></div>
  <div class="row"><span>MP</span><div class="bar"><b style="width:${u.mmp?u.mp/u.mmp*100:0}%;background:#3a78c9"></b></div><em>${u.mp}/${u.mmp}</em></div>
  <div class="st">攻${u.atk}　防${u.def}　魔${u.mag}　速${u.spd}　移動${u.mv}　跳躍${u.jp}${u.alive?'':'　討死'}</div><div class="st">${WPN[u.c][0]}・${ARM[u.arm].n}　重さ${wgt(u)}　行動の早さ ${quick(u)}</div>${ex}`;
@@ -335,6 +339,10 @@ function drawUnit(u,t){
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,0,13,5,0,0,7);ctx.fill();
  ctx.translate(0,bob);ctx.scale(flip,1);
  if(!u.alive)ctx.rotate(Math.min(1,(t-u.dead)/500)*1.2);
+ const sp=u.team===0&&!u.look&&SPR[u.c],ok=i=>i&&i.complete&&i.naturalWidth;
+ if(sp&&ok(sp.f)){const back=!front&&ok(sp.b),img=back?sp.b:sp.f,ax=back?sp.ba:sp.fa,h=sp.h,w=h*img.naturalWidth/img.naturalHeight;
+  ctx.save();if(back)ctx.scale(-1,1);ctx.drawImage(img,-ax*w,-h+3,w,h);ctx.restore()}
+ else{
  const robe=u.c==='onm'||u.c==='sou',h=L.h;
  const flag=()=>{ln(-7,-22,-7,-62,'#3b2e22',1.6);ctx.fillStyle=TEAM[u.team];ctx.fillRect(-7,-62,10,15);ctx.save();ctx.translate(-2,-54.5);ctx.scale(flip,1);ctx.fillStyle='#f4ecd8';ctx.font='700 9px "Shippori Mincho B1",serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(MON[u.team],0,.5);ctx.restore()};
  if(front)flag();
@@ -365,6 +373,7 @@ function drawUnit(u,t){
  else if(h==='mask'){ctx.fillStyle=L.c;ctx.beginPath();ctx.arc(0,-34.5,9,0,7);ctx.fill();if(front){ctx.fillStyle='#f1c9a0';ctx.fillRect(-1,-37,9,4)}}
  if(front){ctx.fillStyle='#222';ctx.fillRect(1,-35,2,3);ctx.fillRect(5,-35,2,3)}
  if(front)wpn();
+ }
  ctx.restore();
  if(u.alive){const y0=cy-74+bob;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(cx-13,y0,26,5);ctx.fillStyle=u.hp/u.mhp>.5?'#6fd06f':u.hp/u.mhp>.25?'#e8c64a':'#e05050';ctx.fillRect(cx-12,y0+1,24*u.hp/u.mhp,3);
   if(u.leader){ctx.fillStyle='#f0d27a';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('★',cx-19,y0+6)}
