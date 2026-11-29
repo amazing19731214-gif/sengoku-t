@@ -52,6 +52,7 @@ button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
 #over h2{font:800 clamp(30px,7vw,48px)/1.1 "Shippori Mincho B1",serif;margin:0 0 8px;letter-spacing:.1em}
 #over p{margin:0 0 14px;color:#d8d2c4}
 #over button{padding:0 26px;background:var(--red)}
+.diff{max-width:320px;margin:0 0 14px}.diff button{background:#24302a;color:var(--ink);border:1px solid #ffffff22}.diff button.sel{background:var(--card);color:var(--cink)}
 .scr{max-width:920px;margin:0 auto;padding:18px max(3vw,12px) 0;min-height:100vh;min-height:100dvh}
 .sh{font:800 clamp(26px,6vw,36px)/1.1 "Shippori Mincho B1",serif;margin:6px 0 4px;letter-spacing:.06em}
 .sp{color:var(--mute);margin:0 0 16px;font-size:14px}
@@ -125,7 +126,7 @@ button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
 <section class="scr" id="sideScr" style="display:none"><h2 class="sh">陣営を選ぶ</h2><p class="sp">どちらの軍を率いて戦うか選んでください。</p>
 <div class="sides"><button class="side s0" data-side="0"><span class="mon">毘</span><img src="assets/p_kenshin.jpg" alt=""><span class="tx"><b>上杉軍</b><small>総大将　上杉謙信</small><em>勝利：武田信玄を討ち取る</em></span></button>
 <button class="side s1" data-side="1"><span class="mon">風</span><img src="assets/p_shingen.jpg" alt=""><span class="tx"><b>武田軍</b><small>総大将　武田信玄</small><em>勝利：上杉謙信を討ち取る</em></span></button></div></section>
-<section class="scr" id="prepScr" style="display:none"><h2 class="sh" id="prepH"></h2><p class="sp" id="prepCond" style="color:#f0d27a"></p><p class="sp">鎧が重いほど守りは固いが、手番が回ってくるのが遅くなる。「行動の早さ」が大きいほど多く動ける。</p><div class="prep" id="prep"></div>
+<section class="scr" id="prepScr" style="display:none"><h2 class="sh" id="prepH"></h2><p class="sp" id="prepCond" style="color:#f0d27a"></p><div class="seg diff" id="diffSel"><button data-diff="normal">ふつう</button><button data-diff="easy">やさしい</button></div><p class="sp">鎧が重いほど守りは固いが、手番が回ってくるのが遅くなる。「行動の早さ」が大きいほど多く動ける。</p><div class="prep" id="prep"></div>
 <div class="pfoot"><button id="back">陣営を選び直す</button><button class="sortie" id="go">出陣</button></div></section>
 <div class="wrap" id="battle" style="display:none">
 <header><h1>戦国タクティクス</h1><span class="sub" id="cond"></span><span class="turn" id="turn"></span></header>
@@ -192,8 +193,9 @@ function init(id){
  loadMap(ST.map);TEAM[0]=ST.col[0];TEAM[1]=ST.col[1];MON[0]=ST.mon[0];MON[1]=ST.mon[1];
  rot=ST.rot!==undefined?ST.rot:(PT?2:0);DG=ST.win.goal?distField(ST.win.goal[0],ST.win.goal[1]):null;
  U=ST.roster.map((o,i)=>{const k=CL[o.c],e=o.t!==PT,bon=!!ST.bonus;
-  const u={id:i,name:o.n,c:o.c,team:o.t,x:o.x,y:o.y,f:o.f,look:o.look,set:o.set,esc:!!o.esc,small:!!o.small,noflag:!!(o.noflag||o.esc),leader:!!o.ld,alive:true,lv:e&&bon?3:2,exp:0,...JSON.parse(JSON.stringify(k))};
+  const u={id:i,name:o.n,c:o.c,team:o.t,x:o.x,y:o.y,f:o.f,look:o.look,set:o.set,esc:!!o.esc,small:!!o.small,noflag:!!(o.noflag||o.esc),vip:ST.win.who===o.n,leader:!!o.ld,alive:true,lv:e&&bon?3:2,exp:0,...JSON.parse(JSON.stringify(k))};
   if(o.ld){u.hp+=e&&bon?24:8;u.atk+=e&&bon?4:2;u.def+=e&&bon?2:1}
+  if(e&&mode==='story'&&SV&&SV.diff==='easy'){u.hp=Math.round(u.hp*.85);u.atk=Math.round(u.atk*.85);u.mag=Math.round(u.mag*.85)}
   u.arm=(o.t===PT&&pref[o.n])||DEFARM[o.c];u.bdef=u.def-ARM[DEFARM[o.c]].d;u.def=u.bdef+ARM[u.arm].d;
   u.mhp=u.hp;u.mmp=u.mp;u.wt=0;u.rx=o.x;u.ry=o.y;u.rz=H[o.y][o.x];u.ox=0;u.oy=0;return u});
  prep();
@@ -203,6 +205,7 @@ const NAMES=['上杉','武田'],CHIEF=['上杉謙信','武田信玄'];
 function prep(){phase='prep';cur=null;show('prepScr');
  $('#prepH').textContent='編成　'+(ST.campaign?ST.name:NAMES[PT]+'軍');$('#prepCond').innerHTML=ST.cond(PT).replace('　','<br>');
  $('#back').textContent=mode==='story'?'タイトルへ':'陣営を選び直す';
+ const dv=$('#diffSel');dv.style.display=mode==='story'?'':'none';for(const b of dv.querySelectorAll('button'))b.classList.toggle('sel',((SV&&SV.diff)||'normal')===b.dataset.diff);
  const es=U.filter(u=>u.team===PT&&u.esc);
  $('#prep').innerHTML=U.filter(u=>u.team===PT&&!u.esc).map(u=>{const sp=(u.set==='u'?SPR:u.set==='t'?SPR1:{})[u.look||u.c],img=PORT[u.name]?`<img src="${PORT[u.name]}" alt="">`:sp?`<img class="spr" src="${sp.f.src}" alt="">`:porH(u.name,'phs',u.team);
   return `<div class="pr">${img}<div><b>${u.name}</b><span>${CL[u.c].n}・${WPN[u.c][0]}（重さ${WPN[u.c][1]}）</span><small>防${u.def}　総重量${wgt(u)}　行動の早さ ${quick(u)}${u.leader?'　総大将':''}</small></div><div class="seg">${Object.keys(ARM).map(k=>`<button data-i="${u.id}" data-k="${k}" class="${u.arm===k?'sel':''}">${ARM[k].t}<small>防+${ARM[k].d} 重${ARM[k].w}</small></button>`).join('')}</div></div>`}).join('')
@@ -210,6 +213,7 @@ function prep(){phase='prep';cur=null;show('prepScr');
 }
 $('#prep').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  const u=U[+b.dataset.i];if(!u||b.dataset.i===undefined)return;u.arm=b.dataset.k;u.def=u.bdef+ARM[u.arm].d;pref[u.name]=u.arm;const y=window.scrollY;prep();window.scrollTo(0,y)});
+$('#diffSel').addEventListener('click',e=>{const b=e.target.closest('[data-diff]');if(!b||!SV)return;SV.diff=b.dataset.diff;putSave(SV);init()});
 $('#go').onclick=()=>{show('battle');$('#cond').textContent=ST.cond(PT);updTurn();
  $('.panel').style.display='';pan={x:0,y:0};requestAnimationFrame(resize);for(const u of U)u.wt=60+wgt(u)+Math.random()*10;loop(gid)};
 $('#back').onclick=()=>{if(mode==='story'){showTitle();return}gid++;show('sideScr')};
@@ -218,6 +222,8 @@ $('#sideScr').addEventListener('click',e=>{const b=e.target.closest('[data-side]
 /* ---------- ステージ ---------- */
 const RS=a=>a.map(([n,c,t,x,y,f,o])=>({n,c,t,x,y,f,...(o||{})}));
 const TT={set:'t'},TTL={set:'t',ld:1};
+const MAP_KZ=["444433221000","444433210000","444432100000","443321000000","332210000110","221100001221","110000012221","1000000ww110","000000www000","000110ww0000","001221000000","012221000000"];
+const TU={set:'u'};
 const STAGES={
  kawanakajima:{id:'kawanakajima',name:'川中島の戦い',map:RAW,col:['#3a78c9','#b3263b'],mon:['毘','風'],bonus:true,
   roster:ROSTER.map(([n,c,t,x,y,f,ld,look])=>({n,c,t,x,y,f,ld,look,set:t?'t':'u'})),win:{type:'leader'},
@@ -236,7 +242,7 @@ const STAGES={
    ['横田高松','sam',1,9,10,0,TTL],['武田の槍足軽','ash',1,8,9,0,TT],['武田の槍足軽','ash',1,10,9,0,TT],['武田の槍足軽','ash',1,7,10,0,TT],['武田の侍','sam',1,9,11,0,TT],['武田の弓足軽','arc',1,8,11,0,TT],['武田の弓足軽','arc',1,10,11,0,TT]]),
   win:{type:'hold',turns:8,goal:[2,5],label:'城門'},cond:()=>'砥石崩れ（1550年）　勝利：8ターン目の終わりまで城門を守り切る ／ 敗北：敵が城門に入る・村上義清の討死',
   wt:()=>'城門を守り抜いた！ 武田勢が退いていく。',lt:()=>'城門が破られた…'},
- sorajiro:{id:'sorajiro',campaign:1,name:'空の城',year:'1553年',map:["444433221000","444433210000","444432100000","443321000000","332210000110","221100001221","110000012221","1000000ww110","000000www000","000110ww0000","001221000000","012221000000"],
+ sorajiro:{id:'sorajiro',campaign:1,name:'空の城',year:'1553年',map:MAP_KZ,
   col:['#b3263b','#6b5640'],mon:['風',''],rot:0,
   roster:RS([['武田晴信','bus',0,2,1,2,{ld:1,set:'t',look:'shingen'}],['武田信繁','sam',0,3,2,2,TT],['武田の槍足軽','ash',0,4,3,2,TT],['武田の弓足軽','arc',0,1,3,2,TT],
    ['おきぬ','vil',0,10,10,0,{esc:1}],['小太郎','vil',0,11,10,0,{esc:1,small:1}],['村人','vil',0,10,11,0,{esc:1}],
@@ -249,7 +255,17 @@ const STAGES={
    ['おきぬ','vil',0,4,4,3,{esc:1}],['小太郎','vil',0,5,4,3,{esc:1,small:1}],['村上の老臣','vil',0,4,3,3,{esc:1}],
    ['追手の将','sam',1,11,11,0,TTL],['武田の槍足軽','ash',1,10,10,0,TT],['武田の弓足軽','arc',1,11,9,0,TT],['三ツ者','nin',1,10,11,0,TT]]),
   win:{type:'escort',goal:[0,0],label:'越後へ'},cond:()=>'越後への道（1553年）　勝利：おきぬ・小太郎・村上の老臣を越後への出口へ ／ 敗北：送り届ける者が倒れる・村上義清の討死',
-  wt:()=>'一行は国境の峠を越えた。',lt:()=>'山道で力尽きた…'}
+  wt:()=>'一行は国境の峠を越えた。',lt:()=>'山道で力尽きた…'},
+ hachiman_t:{id:'hachiman_t',campaign:1,name:'八幡の戦い',year:'1553年',map:MAP_KZ,col:['#b3263b','#3a78c9'],mon:['風','毘'],rot:0,
+  roster:RS([['武田信繁','sam',0,3,2,1,TTL],['飯富虎昌','ash',0,4,3,1,TT],['馬場信春','ash',0,2,3,2,TT],['武田の弓足軽','arc',0,1,3,1,TT],['山本勘助','onm',0,2,1,1,TT],['三ツ者','nin',0,4,2,1,TT],
+   ['村上義清','sam',1,10,10,0,{ld:1,set:'u'}],['宇佐美定満','onm',1,11,11,0,TU],['甘粕景持','ash',1,9,10,0,TU],['色部勝長','arc',1,10,5,0,TU],['軒猿','nin',1,9,4,3,TU],['越後の槍足軽','ash',1,10,6,0,TU]]),
+  win:{type:'reach',who:'武田信繁',goal:[11,0],label:'甲斐へ'},cond:()=>'八幡の戦い（1553年・武田編）　勝利：武田信繁を右上の出口（甲斐へ）まで退かせる ／ 敗北：武田信繁の討死',
+  wt:()=>'信繁は兵をまとめ、尾根の向こうへ退いた。',lt:()=>'信繁、討死…'},
+ hachiman_u:{id:'hachiman_u',campaign:1,name:'八幡の戦い',year:'1553年',map:MAP_KZ,col:['#3a78c9','#b3263b'],mon:['毘','風'],rot:0,
+  roster:RS([['村上義清','sam',0,10,10,3,{ld:1,set:'u'}],['宇佐美定満','onm',0,11,11,0,TU],['甘粕景持','ash',0,9,10,3,TU],['色部勝長','arc',0,11,10,0,TU],['軒猿','nin',0,10,11,0,TU],['越後の槍足軽','ash',0,8,10,3,TU],
+   ['武田信繁','sam',1,3,2,2,TTL],['飯富虎昌','ash',1,4,4,2,TT],['馬場信春','ash',1,6,5,2,TT],['武田の弓足軽','arc',1,2,3,2,TT],['山本勘助','onm',1,1,2,2,TT],['三ツ者','nin',1,6,7,1,TT]]),
+  win:{type:'reach',who:'村上義清',goal:[3,3],label:'城門'},cond:()=>'八幡の戦い（1553年・上杉編）　勝利：村上義清を葛尾城の城門まで進める ／ 敗北：村上義清の討死',
+  wt:()=>'義清が、葛尾城の門の前に立った。',lt:()=>'義清、討死…'}
 };
 function distField(gx,gy){const D=[...Array(N)].map(()=>Array(N).fill(Infinity)),q=[[gx,gy]];D[gy][gx]=0;
  while(q.length){const[x,y]=q.shift();for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy;if(!inb(nx,ny)||WA[ny][nx]||D[ny][nx]<Infinity)continue;
@@ -258,7 +274,7 @@ const turnNo=()=>1+Math.floor(clock/12);
 function updTurn(){const W=ST.win;$('#turn').textContent=W.type==='hold'?`ターン ${Math.min(turnNo(),W.turns)} / ${W.turns}`:`ターン ${turnNo()}`}
 const porName=n=>{n=n.replace(/^.*の/,'');return n.length>3?n.slice(-2):n};
 const porH=(n,cls,t)=>PORT[n]?`<img class="${cls}" src="${PORT[n]}" alt="">`:`<div class="${cls} ph" style="background:${t===undefined?spkCol(n):TEAM[t]}">${porName(n)}</div>`;
-function spkCol(n){if(/^(村上|おきぬ|小太郎|村人)/.test(n))return '#3d7a52';if(/^(武田|山本|板垣|横田|甘利)/.test(n))return '#9e1f25';if(/^(長尾|宇佐美|上杉)/.test(n))return '#2f5aa8';return '#5a5248'}
+function spkCol(n){if(/^(村上|おきぬ|小太郎|村人)/.test(n))return '#3d7a52';if(/^(武田|山本|板垣|横田|甘利|飯富|馬場)/.test(n))return '#9e1f25';if(/^(長尾|宇佐美|上杉)/.test(n))return '#2f5aa8';return '#5a5248'}
 
 /* ---------- 物語 ---------- */
 const SCENES={
@@ -310,8 +326,24 @@ const SCENES={
   ['*','信繁は、みずから門を押し開けた。'],
   ['武田晴信','信繁。越後から戻ってくるのは、あの親子だけではないぞ'],
   ['武田信繁','……村上殿ですか'],
-  ['武田晴信','長尾景虎の兵を連れてな。鍵を持って出た男だ。必ず戻ってくる'],
-  ['@','1553年 夏','第一次<br>川中島の戦いへ','— つづく —']],
+  ['武田晴信','長尾景虎の兵を連れてな。鍵を持って出た男だ。必ず戻ってくる']],
+ t2_pre:[['@','1553年 5月','八幡の戦い','武田編　第一次川中島の戦い　其の一'],
+  ['*','葛尾城を武田が治めて、ひと月。越後へ逃れた村上義清が、長尾景虎から借りた兵を連れて戻ってきた。'],
+  ['*','晴信は本隊を連れて甲斐へ戻っていた。城に残る信繁の兵は少ない。'],
+  ['飯富虎昌','信繁様、村上勢が八幡に！ 数は、こちらの何倍もおります'],
+  ['武田信繁','城を枕に討死しても、兄上は喜ばぬ。兵をまとめて退く。殿（しんがり）は、わしが務める'],
+  ['山本勘助','右手の尾根を抜ければ、甲斐へ戻る道に出られまする'],
+  ['武田信繁','……城下の者たちは、どうなる'],
+  ['山本勘助','戦が終われば、また戸を開けて暮らしましょう。門を開けるのが、誰であれ'],
+  ['*','武田信繁が右上の出口のマスにたどり着けば、退き陣は成功です。敵は信繁を狙ってきます。'],
+  ['*','勝利条件：武田信繁を右上の出口（甲斐へ）まで退かせる<br>敗北条件：武田信繁の討死']],
+ t2_post:[['*','信繁は兵をまとめ、尾根の向こうへ退いた。'],
+  ['*','振り返ると、城門の前に村上義清が立っていた。腰の鍵を外し、門を開ける。中から、おきぬと小太郎が駆け出してきた。'],
+  ['武田信繁','……あの門は、やはり、あの男が開けるのですな'],
+  ['@','1553年 夏','躑躅ヶ崎館','甲斐国'],
+  ['武田晴信','葛尾は取り返す。だが信繁、次に出てくるのは村上ではない'],
+  ['武田晴信','越後の長尾景虎。あれが、みずから来る'],
+  ['@','1553年 8月','第一次<br>川中島の戦い','景虎、信濃へ　— つづく —']],
  u_pre:[['@','1553年','越後への道','上杉編　信濃と越後の境・山道'],
   ['*','時は少しさかのぼる。義清が葛尾城を出たと聞いた長尾景虎は、宇佐美定満に迎えを命じていた。'],
   ['*','宇佐美が山道で見つけたのは、家臣と、行き場をなくした村人たちを連れた義清だった。おきぬと小太郎の母子もいる。'],
@@ -328,8 +360,24 @@ const SCENES={
   ['宇佐美定満','義清殿と、信濃の者たち。皆、お連れしました'],
   ['長尾景虎','……宇佐美。兵を整えよ'],
   ['長尾景虎','信濃の者が、信濃の家へ帰れぬ道理はない。この景虎が、その道を開けてみせる'],
-  ['村上義清','かたじけない'],
-  ['@','1553年 夏','第一次<br>川中島の戦いへ','— つづく —']]
+  ['村上義清','かたじけない']],
+ u2_pre:[['@','1553年 5月','八幡の戦い','上杉編　第一次川中島の戦い　其の一'],
+  ['*','長尾景虎は、義清に五千の兵を貸した。義清は越後の兵を率いて、ふたたび信濃へ入った。'],
+  ['長尾景虎','宇佐美、義清殿を城まで送り届けよ。門を開けるのは、義清殿だ'],
+  ['宇佐美定満','承知。……おきぬと小太郎も、荷駄と共に後ろから来ております'],
+  ['村上義清','鍵は、ここにある。行くぞ'],
+  ['*','村上義清が葛尾城の城門のマスにたどり着けば勝利です。敵は義清を狙ってきます。'],
+  ['*','勝利条件：村上義清を葛尾城の城門まで進める<br>敗北条件：村上義清の討死']],
+ u2_post:[['*','武田勢は城を捨てて退いた。義清は城門の前に立ち、腰の鍵を外した。'],
+  ['村上義清','……帰ったとき、わしが開ける。そう言ったな'],
+  ['*','重い音を立てて、門が開いた。'],
+  ['おきぬ','お侍さま。本当に、開けてくださった'],
+  ['小太郎','母上、うちの屋根、まだあるかな'],
+  ['村上義清','見てこい。あったら、今夜はそこで眠れ'],
+  ['@','1553年 夏','春日山城','越後国'],
+  ['宇佐美定満','武田は、ひと月もせぬうちにまた攻め寄せましょう'],
+  ['長尾景虎','わかっている。次は、この景虎が出る'],
+  ['@','1553年 8月','第一次<br>川中島の戦い','景虎、信濃へ　— つづく —']]
 };
 function talk(lines){return new Promise(res=>{let i=0;const T=$('#talk'),C=$('#tcard'),B=$('#tbox');T.classList.add('on');
  const step=()=>{if(i>=lines.length){T.classList.remove('on');T.onclick=null;$('#tskip').onclick=null;res();return}
@@ -342,7 +390,7 @@ const SKEY='sengoku-t-story-v1';
 const loadSave=()=>{try{const s=JSON.parse(localStorage.getItem(SKEY));return s&&s.v===1?s:null}catch(_){return null}};
 const putSave=s=>{try{localStorage.setItem(SKEY,JSON.stringify(s))}catch(_){}};
 const COMMON=[['scene','s1pre'],['battle','uedahara'],['scene','s1post'],['scene','s2pre'],['battle','toishi'],['scene','s2post'],['scene','inter'],['route']];
-const ROUTE={takeda:[['scene','t_pre'],['battle','sorajiro'],['scene','t_post'],['end']],uesugi:[['scene','u_pre'],['battle','echigo'],['scene','u_post'],['end']]};
+const ROUTE={takeda:[['scene','t_pre'],['battle','sorajiro'],['scene','t_post'],['scene','t2_pre'],['battle','hachiman_t'],['scene','t2_post'],['end']],uesugi:[['scene','u_pre'],['battle','echigo'],['scene','u_post'],['scene','u2_pre'],['battle','hachiman_u'],['scene','u2_post'],['end']]};
 let SV=null,storyG=0,winCB=null,routeCB=null;
 async function story(){const my=++storyG;
  while(my===storyG){const st=(SV.route?ROUTE[SV.route]:COMMON)[SV.pos];
@@ -426,7 +474,9 @@ function result(){
  if(W.type==='escort'&&pl.some(u=>u.esc&&fallen(u)))return 'lose';
  if(W.type==='hold'){const g=unitAt(W.goal[0],W.goal[1]);if(g&&g.team!==PT)return 'lose'}
  if(W.type==='escort')return pl.filter(u=>u.esc).every(u=>u.escaped)?'win':null;
+ if(W.type==='reach'){const v=pl.find(u=>u.name===W.who);if(v&&v.alive&&v.x===W.goal[0]&&v.y===W.goal[1])return 'win'}
  if(ev.every(u=>!u.alive))return 'win';
+ if(W.type==='reach')return null;
  if(W.type==='hold')return turnNo()>W.turns?'win':null;
  const tg=W.target?ev.filter(u=>W.target.includes(u.name)):ev.filter(u=>u.leader);
  return tg.length&&tg.every(u=>!u.alive)?'win':null;
@@ -449,6 +499,7 @@ async function loop(g){
 
 /* ---------- 敵AI ---------- */
 async function ai(u){
+ if(u.vip&&ST.win.type==='reach'){const{tiles,prev}=reach(u),G=ST.win.goal,g=tiles.find(t=>t.x===G[0]&&t.y===G[1]);if(g){await moveAlong(u,g.x,g.y,prev);u.moved=true;await sleep(200);return}}
  if(u.esc){const{tiles,prev}=reach(u),fs=alive().filter(e=>e.team!==u.team);let bt=null;for(const t of tiles){const dg=fs.reduce((n,e)=>n+(dist(t.x,t.y,e.x,e.y)<=e.mv+e.r[1]?1:0),0),sc=(DG?DG[t.y][t.x]:0)+dg*6;if(!bt||sc<bt.sc)bt={...t,sc}}
   if(bt&&(bt.x!==u.x||bt.y!==u.y)){await moveAlong(u,bt.x,bt.y,prev);u.moved=true}await sleep(200);return}
  const{tiles,prev}=reach(u),foes=alive().filter(e=>e.team!==u.team),mates=alive().filter(e=>e.team===u.team);
@@ -462,11 +513,11 @@ async function ai(u){
     const selfHit=aoe(x,y).some(([a,b])=>a===t.x&&b===t.y);if(selfHit)sc-=forecast(u,t.x,t.y,u,ac).amt*1.5;
     if(hit)consider(sc-t.d*.3,t,ac,x,y)}}
   else for(const e of foes){if(!inRange(u,t.x,t.y,e.x,e.y,ac))continue;const f=forecast(u,t.x,t.y,e,ac);
-   consider(f.amt*f.hit/100+(f.amt>=e.hp?40:0)+(e.leader?10:0)+(e.esc?14:0)-t.d*.3+(u.c==='arc'||u.c==='gun'?dist(t.x,t.y,e.x,e.y):0),t,ac,e.x,e.y)}
+   consider(f.amt*f.hit/100+(f.amt>=e.hp?40:0)+(e.leader?10:0)+(e.esc||e.vip?14:0)-t.d*.3+(u.c==='arc'||u.c==='gun'?dist(t.x,t.y,e.x,e.y):0),t,ac,e.x,e.y)}
  }
  if(best){if(best.t.x!==u.x||best.t.y!==u.y){await moveAlong(u,best.t.x,best.t.y,prev);u.moved=true}if(u.alive)await perform(u,best.ac,best.x,best.y);u.acted=true}
  else{
-  const gm=ST.win.type==='hold'&&u.team!==PT&&DG;
+  const gm=(ST.win.type==='hold'&&u.team!==PT||u.vip&&ST.win.type==='reach')&&DG;
   const near=gm?(x,y)=>DG[y][x]:(x,y)=>Math.min(...foes.map(e=>dist(x,y,e.x,e.y)));
   if(!(u.leader&&!gm&&near(u.x,u.y)>6&&mates.length>1)&&foes.length){let bt=null;for(const t of tiles){const s=near(t.x,t.y)*10-H[t.y][t.x]*(u.c==='arc'||u.c==='gun'?3:1);if(!bt||s<bt.s)bt={...t,s}}
    if(bt&&(bt.x!==u.x||bt.y!==u.y)){await moveAlong(u,bt.x,bt.y,prev);u.moved=true}}
