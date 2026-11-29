@@ -107,6 +107,7 @@ const LOOK={sam:{b:'#5a3f33',h:'kabuto',c:'#2e2a28'},bus:{b:'#7a2a24',h:'kabuto'
 const LOOKX={kenshin:{b:'#2a3550',h:'hood',c:'#f2efe6'},shingen:{b:'#8a1f1a',h:'kabuto',c:'#1f1c1b',mane:1}},MON=['毘','風'];
 const ld=src=>{const i=new Image();i.src=src;return i};
 const SPR={nin:{f:ld('assets/nin_f.png'),fa:0.546,hf:57.3,b:ld('assets/nin_b.png'),ba:0.442,hb:56.7},kenshin:{f:ld('assets/kenshin_f.png'),fa:0.351,hf:63.0,b:ld('assets/kenshin_b.png'),ba:0.644,hb:62.4},sam:{f:ld('assets/sam_f.png'),fa:0.576,hf:66.7,b:ld('assets/sam_b.png'),ba:0.42,hb:66.7},bus:{f:ld('assets/bus_f.png'),fa:0.647,hf:78.8,b:ld('assets/bus_b.png'),ba:0.362,hb:78.7},arc:{f:ld('assets/arc_f.png'),fa:0.629,hf:80.0,b:ld('assets/arc_b.png'),ba:0.339,hb:79.3},onm:{f:ld('assets/onm_f.png'),fa:0.479,hf:63.7,b:ld('assets/onm_b.png'),ba:0.441,hb:63.2},sou:{f:ld('assets/sou_f.png'),fa:0.567,hf:79.9,b:ld('assets/sou_b.png'),ba:0.419,hb:79.7},ash:{f:ld('assets/ash_f.png'),fa:0.652,hf:78.8,b:ld('assets/ash_b.png'),ba:0.344,hb:77.3}};
+const SPR1={shingen:{f:ld('assets/t_shingen_f.png'),fa:0.483,hf:76.7,b:ld('assets/t_shingen_b.png'),ba:0.544,hb:77.0},sam:{f:ld('assets/t_sam_f.png'),fa:0.573,hf:80.5,b:ld('assets/t_sam_b.png'),ba:0.546,hb:80.5},ash:{f:ld('assets/t_ash_f.png'),fa:0.654,hf:79.1,b:ld('assets/t_ash_b.png'),ba:0.342,hb:77.7},arc:{f:ld('assets/t_arc_f.png'),fa:0.644,hf:79.6,b:ld('assets/t_arc_b.png'),ba:0.351,hb:79.3},gun:{f:ld('assets/t_gun_f.png'),fa:0.471,hf:78.9,b:ld('assets/t_gun_b.png'),ba:0.52,hb:74.2},nin:{f:ld('assets/t_nin_f.png'),fa:0.584,hf:69.0,b:ld('assets/t_nin_b.png'),ba:0.386,hb:68.6},onm:{f:ld('assets/t_onm_f.png'),fa:0.532,hf:73.3,b:ld('assets/t_onm_b.png'),ba:0.462,hb:73.0}};
 const PORT={'柿崎景家':'assets/p_kakizaki.png'};
 const ARM={light:{t:'軽装',n:'腹巻',w:2,d:0},mid:{t:'標準',n:'胴丸',w:8,d:4},heavy:{t:'重装',n:'当世具足',w:16,d:9}};
 const WPN={sam:['打刀',6],bus:['大薙刀',12],ash:['素槍',8],arc:['和弓',4],gun:['火縄銃',10],onm:['軍配',2],sou:['薙刀',8],nin:['忍刀',3]};
@@ -350,7 +351,7 @@ function drawUnit(u,t){
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,0,13,5,0,0,7);ctx.fill();
  ctx.translate(0,bob);ctx.scale(flip,1);
  if(!u.alive)ctx.rotate(Math.min(1,(t-u.dead)/500)*1.2);
- const sp=u.team===0&&SPR[u.look||u.c],ok=i=>i&&i.complete&&i.naturalWidth;
+ const sp=(u.team===0?SPR:SPR1)[u.look||u.c],ok=i=>i&&i.complete&&i.naturalWidth;
  if(sp&&ok(sp.f)){const back=!front&&ok(sp.b),img=back?sp.b:sp.f,ax=back?sp.ba:sp.fa,h=back?sp.hb:sp.hf,w=h*img.naturalWidth/img.naturalHeight;
   ctx.save();if(back)ctx.scale(-1,1);ctx.drawImage(img,-ax*w,-h+3,w,h);ctx.restore()}
  else{
