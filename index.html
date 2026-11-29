@@ -52,15 +52,31 @@ button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
 #over h2{font:800 clamp(30px,7vw,48px)/1.1 "Shippori Mincho B1",serif;margin:0 0 8px;letter-spacing:.1em}
 #over p{margin:0 0 14px;color:#d8d2c4}
 #over button{padding:0 26px;background:var(--red)}
-.prep{display:none;margin-top:8px;background:var(--card);color:var(--cink);border-radius:12px;padding:12px}
+.scr{max-width:920px;margin:0 auto;padding:18px max(3vw,12px) 0;min-height:100vh;min-height:100dvh}
+.sh{font:800 clamp(26px,6vw,36px)/1.1 "Shippori Mincho B1",serif;margin:6px 0 4px;letter-spacing:.06em}
+.sp{color:var(--mute);margin:0 0 16px;font-size:14px}
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.side{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 12px 18px;border-radius:16px;text-align:center;position:relative;overflow:hidden;color:#fff;min-height:0;border:2px solid #ffffff26}
+.side.s0{background:linear-gradient(160deg,#2c5195,#141f36)}.side.s1{background:linear-gradient(160deg,#a8262f,#3e0d11)}
+.side img{width:min(100%,200px);aspect-ratio:1;object-fit:cover;border-radius:12px;border:3px solid #f0d27a;background:#fff}
+.side .mon{position:absolute;right:10px;top:0;font:800 64px/1.1 "Shippori Mincho B1",serif;opacity:.16}
+.side .tx{display:flex;flex-direction:column;gap:2px}
+.side b{font:800 26px "Shippori Mincho B1",serif;letter-spacing:.12em}
+.side small{font-size:14px;font-weight:400;opacity:.92}.side em{font-style:normal;font-weight:400;font-size:13px;opacity:.78}
+@media(max-width:480px){.sides{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;text-align:left;padding:12px}.side img{width:104px;flex:none}}
+.prep{background:var(--card);color:var(--cink);border-radius:12px;padding:4px 12px}
 .prep h2{font:800 22px "Shippori Mincho B1",serif;margin:0}
 .prep>p{margin:2px 0 6px;font-size:13px;color:#5d574d}
-.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 0;border-top:1px solid #0000001a}
+.pr{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px 10px;align-items:center;padding:10px 0;border-top:1px solid #0000001a}.pr:first-child{border-top:0}
+.pr>img{width:56px;height:56px;border-radius:9px;object-fit:cover;background:#fff;box-shadow:0 0 0 2px #1e1b1722}.pr>img.spr{object-fit:contain;background:#e2d9c4}
+.pr .seg{grid-column:1/-1}@media(min-width:680px){.pr{grid-template-columns:56px minmax(0,1fr) 330px}.pr .seg{grid-column:auto}}
 .pr b{font-size:16px;margin-right:6px}.pr span{font-size:13px;color:#5d574d}.pr small{display:block;font-size:13px;font-variant-numeric:tabular-nums}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.seg button{min-height:44px;padding:2px 8px;font-size:13px;background:#ded4be;color:var(--cink);line-height:1.25}
 .seg button small{display:block;font-weight:400;font-size:11.5px}.seg button.sel{background:var(--cink);color:var(--card)}
-.sortie{width:100%;margin-top:10px;background:var(--red)}
-@media(max-width:600px){.pr{grid-template-columns:minmax(0,1fr)}}
+.pfoot{position:sticky;bottom:0;display:flex;gap:8px;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#121a1600,#121a16 35%)}
+.pfoot button{padding:0 16px}.sortie{flex:1;background:var(--red);font:800 20px "Shippori Mincho B1",serif;letter-spacing:.3em;min-height:54px}
+#over .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#over .row button.sub2{background:#2a3a31}
+
 .title{position:fixed;inset:0;z-index:50;background:#0d1210;display:grid;place-items:center;transition:opacity .5s}
 .title.off{opacity:0;pointer-events:none}
 .tf{position:relative;width:min(100vw,100dvh*9/16);height:min(100dvh,100vw*16/9);background:url(assets/title.jpg) center/cover;display:flex;flex-direction:column;align-items:center;padding:max(9%,env(safe-area-inset-top)) 6% 7%;text-align:center}
@@ -74,16 +90,20 @@ button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
 @media(max-width:600px){.panel{grid-template-columns:minmax(0,1fr)}.card{min-height:0}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style></head><body>
-<div class="title" id="title"><div class="tf"><h2>戦国<br>タクティクス</h2><span class="seal">川中島の戦い</span><button id="start">出陣</button><small>上杉謙信となり、武田信玄を討ち取れ</small></div></div>
-<div class="wrap">
-<header><h1>戦国タクティクス</h1><span class="sub">川中島の戦い　勝利：武田信玄を討ち取る ／ 敗北：上杉謙信の討死</span></header>
+<div class="title" id="title"><div class="tf"><h2>戦国<br>タクティクス</h2><span class="seal">川中島の戦い</span><button id="start">はじめる</button><small>上杉か武田か、川中島の決戦へ</small></div></div>
+<section class="scr" id="sideScr"><h2 class="sh">陣営を選ぶ</h2><p class="sp">どちらの軍を率いて戦うか選んでください。</p>
+<div class="sides"><button class="side s0" data-side="0"><span class="mon">毘</span><img src="assets/p_kenshin.jpg" alt=""><span class="tx"><b>上杉軍</b><small>総大将　上杉謙信</small><em>勝利：武田信玄を討ち取る</em></span></button>
+<button class="side s1" data-side="1"><span class="mon">風</span><img src="assets/p_shingen.jpg" alt=""><span class="tx"><b>武田軍</b><small>総大将　武田信玄</small><em>勝利：上杉謙信を討ち取る</em></span></button></div></section>
+<section class="scr" id="prepScr" style="display:none"><h2 class="sh" id="prepH"></h2><p class="sp">鎧が重いほど守りは固いが、手番が回ってくるのが遅くなる。「行動の早さ」が大きいほど多く動ける。</p><div class="prep" id="prep"></div>
+<div class="pfoot"><button id="back">陣営を選び直す</button><button class="sortie" id="go">出陣</button></div></section>
+<div class="wrap" id="battle" style="display:none">
+<header><h1>戦国タクティクス</h1><span class="sub" id="cond"></span></header>
 <div id="order"></div>
 <div class="stage"><canvas id="cv"></canvas><div id="msg"></div>
 <div class="tools"><button id="auto">オート</button><button id="zoom">拡大</button><button id="rot">回転</button></div>
-<div id="over"><div><h2 id="ovt"></h2><p id="ovp"></p><button id="retry">もう一度</button></div></div></div>
-<div class="prep" id="prep"></div>
+<div id="over"><div><h2 id="ovt"></h2><p id="ovp"></p><div class="row"><button id="retry">もう一度</button><button id="reside" class="sub2">陣営を選び直す</button></div></div></div></div>
 <div class="panel"><div class="card" id="info"></div><div class="cmds" id="cmds"></div></div>
-<p class="foot">足軽の槍は2マス先まで届く。鉄砲は威力も射程も大きいが命中が低く、重い。忍びは背後からの一撃が特に強い（1.8倍）。鎧が重いほど次の手番が遅くなる（行動の早さ＝速さ÷重さで決まる）。「オート」で味方もAIにおまかせ（もう一度押すと解除）。マップはドラッグでスクロール、手番が変わると自動で戻ります。高い所から攻撃すると有利、背後からは1.5倍・側面は1.25倍。行動しないと次の手番が早く回ってくる（WT制）。弓は高所から射程が伸びる。ファイアは味方も巻き込むので注意。</p>
+<p class="foot">足軽の槍は2マス先まで届く。鉄砲は威力も射程も大きいが命中が低く、重い。忍びは背後からの一撃が特に強い（1.8倍）。鎧が重いほど次の手番が遅くなる（行動の早さ＝速さ÷重さで決まる）。「オート」で味方もAIにおまかせ（もう一度押すと解除）。マップはドラッグでスクロール、手番が変わると自動で戻ります。高い所から攻撃すると有利、背後からは1.5倍・側面は1.25倍。行動しないと次の手番が早く回ってくる（WT制）。弓は高所から射程が伸びる。軍師の火計は味方も巻き込むので注意。</p>
 </div>
 <script>
 {
@@ -117,7 +137,7 @@ const pref={};
 const ROSTER=[['上杉謙信','sam',0,1,10,0,1,'kenshin'],['柿崎景家','bus',0,2,9,0],['甘粕景持','ash',0,3,10,0],['色部勝長','arc',0,0,9,0],['軒猿','nin',0,2,11,0],['宇佐美定満','onm',0,0,11,0],['春日山の僧兵','sou',0,1,11,0],
  ['武田信玄','bus',1,10,1,2,1,'shingen'],['飯富虎昌','ash',1,8,2,2],['馬場信春','ash',1,9,3,3],['武田信繁','sam',1,7,2,3],['武田の弓足軽','arc',1,9,1,2],['武田の鉄砲足軽','gun',1,11,2,2],['三ツ者','nin',1,8,1,2],['山本勘助','onm',1,11,0,2]];
 const TEAM=['#3a78c9','#b3263b'];
-let auto=false,U=[],cur=null,phase='idle',R=null,act=null,pend=null,endTurn=null,inspect=null,HL=new Map(),fx=[],pops=[],over=false,gid=0,rot=0,zoom=1;
+let PT=0,auto=false,U=[],cur=null,phase='idle',R=null,act=null,pend=null,endTurn=null,inspect=null,HL=new Map(),fx=[],pops=[],over=false,gid=0,rot=0,zoom=1;
 const cv=$('#cv'),ctx=cv.getContext('2d');let VW=800,VH=520,dpr=1;const cam={x:400,y:260};let pan={x:0,y:0},drag=null,dragged=false;
 
 const inb=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
@@ -134,18 +154,24 @@ function proj(x,y,z){const[a,b]=rc(x,y);return[400+(a-b)*TW,96+(a+b)*TH-z*ZH]}
 
 function init(){
  gid++;over=false;fx=[];pops=[];HL=new Map();pend=null;inspect=null;$('#over').classList.remove('on');
- U=ROSTER.map(([name,c,team,x,y,f,ld,look])=>{const k=CL[c];const u={name,c,team,x,y,f,look,leader:!!ld,alive:true,lv:team?3:2,exp:0,...JSON.parse(JSON.stringify(k))};
-  if(ld){u.hp+=team?24:8;u.atk+=team?4:2;u.def+=team?2:1}
-  u.arm=(team===0&&pref[name])||DEFARM[c];u.bdef=u.def-ARM[DEFARM[c]].d;u.def=u.bdef+ARM[u.arm].d;
+ U=ROSTER.map(([name,c,team,x,y,f,ld,look])=>{const k=CL[c];const u={name,c,team,x,y,f,look,leader:!!ld,alive:true,lv:team!==PT?3:2,exp:0,...JSON.parse(JSON.stringify(k))};
+  if(ld){const e=team!==PT;u.hp+=e?24:8;u.atk+=e?4:2;u.def+=e?2:1}
+  u.arm=(team===PT&&pref[name])||DEFARM[c];u.bdef=u.def-ARM[DEFARM[c]].d;u.def=u.bdef+ARM[u.arm].d;
   u.mhp=u.hp;u.mmp=u.mp;u.wt=0;u.rx=x;u.ry=y;u.rz=H[y][x];u.ox=0;u.oy=0;return u});
  prep();
 }
-function prep(){phase='prep';cur=null;$('.panel').style.display='none';$('#msg').style.display='none';$('#order').innerHTML='';const P=$('#prep');P.style.display='block';
- P.innerHTML='<h2>出撃準備</h2><p>鎧が重いほど守りは固いが、手番が回ってくるのが遅くなる。</p>'+U.filter(u=>u.team===0).map(u=>`<div class="pr"><div><b>${u.name}</b><span>${CL[u.c].n}・${WPN[u.c][0]}（重さ${WPN[u.c][1]}）</span><small>防${u.def}　総重量${wgt(u)}　行動の早さ ${quick(u)}</small></div><div class="seg">${Object.keys(ARM).map(k=>`<button data-n="${u.name}" data-k="${k}" class="${u.arm===k?'sel':''}">${ARM[k].t}<small>防+${ARM[k].d} 重${ARM[k].w}</small></button>`).join('')}</div></div>`).join('')+'<button data-go="1" class="sortie">出撃</button>';
+const show=id=>{for(const k of ['sideScr','prepScr','battle'])$('#'+k).style.display=k===id?'':'none';window.scrollTo(0,0)};
+const NAMES=['上杉','武田'],CHIEF=['上杉謙信','武田信玄'];
+function prep(){phase='prep';cur=null;show('prepScr');$('#prepH').textContent='編成　'+NAMES[PT]+'軍';
+ $('#prep').innerHTML=U.filter(u=>u.team===PT).map(u=>{const sp=(PT?SPR1:SPR)[u.look||u.c],img=PORT[u.name]?`<img src="${PORT[u.name]}" alt="">`:sp?`<img class="spr" src="${sp.f.src}" alt="">`:'<img alt="">';
+  return `<div class="pr">${img}<div><b>${u.name}</b><span>${CL[u.c].n}・${WPN[u.c][0]}（重さ${WPN[u.c][1]}）</span><small>防${u.def}　総重量${wgt(u)}　行動の早さ ${quick(u)}${u.leader?'　総大将':''}</small></div><div class="seg">${Object.keys(ARM).map(k=>`<button data-n="${u.name}" data-k="${k}" class="${u.arm===k?'sel':''}">${ARM[k].t}<small>防+${ARM[k].d} 重${ARM[k].w}</small></button>`).join('')}</div></div>`}).join('');
 }
 $('#prep').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.go){$('#prep').style.display='none';$('.panel').style.display='';for(const u of U)u.wt=60+wgt(u)+Math.random()*10;loop(gid);return}
- const u=U.find(v=>v.team===0&&v.name===b.dataset.n);if(!u)return;u.arm=b.dataset.k;u.def=u.bdef+ARM[u.arm].d;pref[u.name]=u.arm;prep()});
+ const u=U.find(v=>v.team===PT&&v.name===b.dataset.n);if(!u)return;u.arm=b.dataset.k;u.def=u.bdef+ARM[u.arm].d;pref[u.name]=u.arm;const y=window.scrollY;prep();window.scrollTo(0,y)});
+$('#go').onclick=()=>{show('battle');$('#cond').textContent=`川中島の戦い（${NAMES[PT]}軍）　勝利：${CHIEF[1-PT]}を討ち取る ／ 敗北：${CHIEF[PT]}の討死`;
+ $('.panel').style.display='';pan={x:0,y:0};requestAnimationFrame(resize);for(const u of U)u.wt=60+wgt(u)+Math.random()*10;loop(gid)};
+$('#back').onclick=()=>{gid++;show('sideScr')};
+$('#sideScr').addEventListener('click',e=>{const b=e.target.closest('[data-side]');if(!b)return;PT=+b.dataset.side;rot=PT?2:0;auto=false;$('#auto').classList.remove('on');$('#auto').textContent='オート';init()});
 
 /* ---------- ルール ---------- */
 function reach(u){
@@ -205,7 +231,7 @@ function nextUnit(){let b=null,bt=1e9;for(const u of alive())if(u.wt/u.spd<bt){b
 function predict(k){const s=alive().map(u=>({u,w:u.wt})),out=[];for(let i=0;i<k&&s.length;i++){let b=s[0];for(const e of s)if(e.w/e.u.spd<b.w/b.u.spd)b=e;const t=b.w/b.u.spd;for(const e of s)e.w-=e.u.spd*t;out.push(b.u);b.w=wtCost(b.u)}return out}
 function drawOrder(){$('#order').innerHTML=predict(9).map((u,i)=>`<div class="chip${i===0?' now':''}"><i style="background:${TEAM[u.team]}"></i>${u.name}</div>`).join('')}
 function result(){
- const ev=U.filter(u=>u.team===1),pl=U.filter(u=>u.team===0);
+ const ev=U.filter(u=>u.team!==PT),pl=U.filter(u=>u.team===PT);
  if(ev.some(u=>u.leader&&!u.alive)||ev.every(u=>!u.alive))return 'win';
  if(pl.some(u=>u.leader&&!u.alive)||pl.every(u=>!u.alive))return 'lose';return null;
 }
@@ -213,13 +239,13 @@ async function loop(g){
  await sleep(300);
  while(g===gid){
   const u=nextUnit();if(!u)return;cur=u;pan={x:0,y:0};inspect=null;u.moved=u.acted=false;u.sx=u.x;u.sy=u.y;u.sf=u.f;drawOrder();
-  if(u.team===0&&!auto){phase='menu';ui();await new Promise(r=>endTurn=r)}
-  else if(u.team===0){phase='idle';ui();await sleep(250);await ai(u)}
+  if(u.team===PT&&!auto){phase='menu';ui();await new Promise(r=>endTurn=r)}
+  else if(u.team===PT){phase='idle';ui();await sleep(250);await ai(u)}
   else{phase='idle';ui();await sleep(350);await ai(u)}
   if(g!==gid)return;
   u.wt=wtCost(u)-(u.moved?0:20)-(u.acted?0:20);phase='idle';HL=new Map();
   const r=result();if(r){over=true;$('#ovt').textContent=r==='win'?'勝ち戦':'負け戦';
-   $('#ovp').textContent=r==='win'?'信玄、討ち取ったり！ 川中島に上杉の名が轟く。':'謙信、討死。上杉勢は越後へ退いた…';$('#over').classList.add('on');ui();return}
+   $('#ovp').textContent=r==='win'?(PT?'謙信、討ち取ったり！ 川中島に武田の風林火山がはためく。':'信玄、討ち取ったり！ 川中島に上杉の名が轟く。'):(PT?'信玄、討死。武田勢は甲斐へ退いた…':'謙信、討死。上杉勢は越後へ退いた…');$('#over').classList.add('on');ui();return}
  }
 }
 
@@ -266,7 +292,7 @@ function ui(){
  else if(phase==='target'){h=(pend?btn('go','実行',false,'pri'):'')+btn('back','戻る');msg=pend?'もう一度タップか「実行」で決定':'対象をタップ（赤が有効）'}
  else if(phase==='face'){h=btn('ok','向きを決定して終了',false,'pri');msg='マスをタップして向きを変更。背後を見せないように'}
  else if(phase==='busy'){h='<div class="waiting">行動中…</div>'}
- else h=`<div class="waiting">${u?u.name:''} が行動中…</div>`,msg=u?`<b style="color:#ff9aa8">${u.name}</b> の手番`:'';
+ else h=`<div class="waiting">${u?u.name:''} が行動中…</div>`,msg=u?`<b style="color:${u.team?'#ff9aa8':'#9cc4ff'}">${u.name}</b> の手番`:'';
  c.innerHTML=h;m.innerHTML=msg;m.style.display=msg?'block':'none';setHL();showInfo();
 }
 function showInfo(){
@@ -281,7 +307,7 @@ function showInfo(){
  <div class="st">攻${u.atk}　防${u.def}　魔${u.mag}　速${u.spd}　移動${u.mv}　跳躍${u.jp}${u.alive?'':'　討死'}</div><div class="st">${WPN[u.c][0]}・${ARM[u.arm].n}　重さ${wgt(u)}　行動の早さ ${quick(u)}</div>${ex}`;
 }
 $('#cmds').addEventListener('click',async e=>{
- const b=e.target.closest('button');if(!b||b.disabled||!cur||cur.team!==0)return;const a=b.dataset.a;inspect=null;
+ const b=e.target.closest('button');if(!b||b.disabled||!cur||cur.team!==PT)return;const a=b.dataset.a;inspect=null;
  if(a==='mv'){R=reach(cur);phase='move'}
  else if(a==='atk'||a==='sk'){act=a==='atk'?'atk':cur.sk[0];pend=null;phase='target'}
  else if(a==='wait')phase='face';
@@ -315,11 +341,12 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,
  const s=VW/cv.getBoundingClientRect().width/zoom;pan.x=Math.max(-420,Math.min(420,drag.px-dx*s));pan.y=Math.max(-320,Math.min(320,drag.py-dy*s))});
 const endDrag=()=>{drag=null;setTimeout(()=>dragged=false,50)};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 $('#auto').onclick=async()=>{auto=!auto;$('#auto').classList.toggle('on',auto);$('#auto').textContent=auto?'オート中':'オート';
- if(auto&&cur&&cur.team===0&&['menu','move','target','face'].includes(phase)&&endTurn){const u=cur,done=endTurn;pend=null;phase='busy';ui();
+ if(auto&&cur&&cur.team===PT&&['menu','move','target','face'].includes(phase)&&endTurn){const u=cur,done=endTurn;pend=null;phase='busy';ui();
   if(!u.acted){const mv=u.mv;if(u.moved)u.mv=0;await ai(u);u.mv=mv;u.moved=u.moved||u.x!==u.sx||u.y!==u.sy}done()}};
 $('#rot').onclick=()=>{rot=(rot+1)%4;pan={x:0,y:0}};
 $('#zoom').onclick=()=>{pan={x:0,y:0};zoom=zoom>1?1:1.7;$('#zoom').textContent=zoom>1?'全体':'拡大'};
 $('#retry').onclick=()=>init();
+$('#reside').onclick=()=>{gid++;$('#over').classList.remove('on');show('sideScr')};
 $('#start').onclick=()=>{$('#title').classList.add('off');setTimeout(()=>$('#title').style.display='none',550)};
 
 /* ---------- 描画 ---------- */
@@ -394,7 +421,7 @@ function drawUnit(u,t){
 }
 function rr(x,y,w,h,r,f){ctx.fillStyle=f;ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);ctx.fill()}
 function ln(a,b,c,d,col,w){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}
-function resize(){const w=cv.clientWidth||800;VH=w<600?700:520;dpr=Math.min(2,window.devicePixelRatio||1);cv.width=VW*dpr;cv.height=VH*dpr;cv.style.aspectRatio=VW+'/'+VH;if(w<600&&zoom===1&&!resize.done){zoom=1.6;$('#zoom').textContent='全体'}resize.done=1}
+function resize(){const w=cv.clientWidth||800;VH=w<600?700:520;dpr=Math.min(2,window.devicePixelRatio||1);cv.width=VW*dpr;cv.height=VH*dpr;cv.style.aspectRatio=VW+'/'+VH;if(w<600&&zoom===1&&!resize.done){zoom=1.6;$('#zoom').textContent='全体'}if(cv.clientWidth)resize.done=1}
 const ro=new ResizeObserver(resize);ro.observe(cv);
 function frame(t){
  const f=cur;let tx=400,ty=300;if(zoom>1&&f){[tx,ty]=proj(f.rx,f.ry,f.rz);ty-=20}tx+=pan.x;ty+=pan.y;
@@ -422,7 +449,7 @@ function frame(t){
  pops=pops.filter(p=>t-p.t0<1000);
  requestAnimationFrame(frame);
 }
-resize();requestAnimationFrame(frame);init();
+resize();requestAnimationFrame(frame);
 }
 </script>
 </body></html>
