@@ -65,7 +65,7 @@ button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style></head><body>
 <div class="wrap">
-<header><h1>戦国タクティクス</h1><span class="sub">勝利：鬼頭弾正を討ち取る ／ 敗北：朝霧宗継の討死</span></header>
+<header><h1>戦国タクティクス</h1><span class="sub">川中島の戦い　勝利：武田信玄を討ち取る ／ 敗北：上杉謙信の討死</span></header>
 <div id="order"></div>
 <div class="stage"><canvas id="cv"></canvas><div id="msg"></div>
 <div class="tools"><button id="auto">オート</button><button id="zoom">拡大</button><button id="rot">回転</button></div>
@@ -88,18 +88,19 @@ const CL={
  ash:{n:'槍足軽',hp:40,mp:4,atk:18,def:8,mag:3,res:6,spd:8,mv:4,jp:2,r:[1,2],sk:[]},
  arc:{n:'弓足軽',hp:36,mp:6,atk:18,def:7,mag:5,res:8,spd:9,mv:4,jp:2,r:[2,4],sk:[]},
  gun:{n:'鉄砲足軽',hp:34,mp:4,atk:30,def:6,mag:3,res:6,spd:7,mv:3,jp:1,r:[2,5],sk:[]},
- onm:{n:'陰陽師',hp:30,mp:40,atk:7,def:5,mag:23,res:14,spd:8,mv:3,jp:1,r:[1,1],sk:['fire']},
+ onm:{n:'軍師',hp:30,mp:40,atk:7,def:5,mag:23,res:14,spd:8,mv:3,jp:1,r:[1,1],sk:['fire']},
  sou:{n:'僧兵',hp:40,mp:36,atk:15,def:9,mag:17,res:13,spd:8,mv:3,jp:2,r:[1,1],sk:['heal']},
  nin:{n:'忍び',hp:34,mp:12,atk:19,def:6,mag:8,res:8,spd:11,mv:5,jp:3,r:[1,1],sk:[]}};
-const SK={fire:{n:'火炎符',mp:12,r:[1,4]},heal:{n:'加持祈祷',mp:8,r:[0,3]}};
+const SK={fire:{n:'火計',mp:12,r:[1,4]},heal:{n:'加持祈祷',mp:8,r:[0,3]}};
 const LOOK={sam:{b:'#5a3f33',h:'kabuto',c:'#2e2a28'},bus:{b:'#7a2a24',h:'kabuto',c:'#1f1c1b'},ash:{b:'#5a5048',h:'jingasa',c:'#2e2c2a'},arc:{b:'#6b5a40',h:'band'},gun:{b:'#54504a',h:'jingasa',c:'#3a3632'},onm:{b:'#ece6d4',h:'eboshi'},sou:{b:'#d8d0be',h:'hood',c:'#ece6d8'},nin:{b:'#2a2c33',h:'mask',c:'#24262c'}};
+const LOOKX={kenshin:{b:'#2a3550',h:'hood',c:'#f2efe6'},shingen:{b:'#8a1f1a',h:'kabuto',c:'#1f1c1b',mane:1}},MON=['毘','風'];
 const ARM={light:{t:'軽装',n:'腹巻',w:2,d:0},mid:{t:'標準',n:'胴丸',w:8,d:4},heavy:{t:'重装',n:'当世具足',w:16,d:9}};
-const WPN={sam:['打刀',6],bus:['大薙刀',12],ash:['素槍',8],arc:['和弓',4],gun:['火縄銃',10],onm:['呪符',1],sou:['薙刀',8],nin:['忍刀',3]};
+const WPN={sam:['打刀',6],bus:['大薙刀',12],ash:['素槍',8],arc:['和弓',4],gun:['火縄銃',10],onm:['軍配',2],sou:['薙刀',8],nin:['忍刀',3]};
 const DEFARM={sam:'mid',bus:'heavy',ash:'mid',arc:'light',gun:'light',onm:'light',sou:'light',nin:'light'};
 const wgt=u=>WPN[u.c][1]+ARM[u.arm].w,wtCost=u=>100+wgt(u)*1.2,quick=u=>Math.round(u.spd*1000/wtCost(u));
 const pref={};
-const ROSTER=[['朝霧宗継','sam',0,1,10,0,1],['鬼庭権六','bus',0,2,9,0],['平太','ash',0,3,10,0],['与一','arc',0,0,9,0],['小夜','nin',0,2,11,0],['玄斎','onm',0,0,11,0],['了然','sou',0,1,11,0],
- ['鬼頭弾正','bus',1,10,1,2,1],['鬼頭の槍足軽','ash',1,8,2,2],['鬼頭の槍足軽','ash',1,9,3,3],['鬼頭の侍','sam',1,7,2,3],['鬼頭の弓足軽','arc',1,9,1,2],['鬼頭の鉄砲足軽','gun',1,11,2,2],['鬼頭の忍び','nin',1,8,1,2],['鬼頭の陰陽師','onm',1,11,0,2]];
+const ROSTER=[['上杉謙信','sam',0,1,10,0,1,'kenshin'],['柿崎景家','bus',0,2,9,0],['甘粕景持','ash',0,3,10,0],['色部勝長','arc',0,0,9,0],['軒猿','nin',0,2,11,0],['宇佐美定満','onm',0,0,11,0],['春日山の僧兵','sou',0,1,11,0],
+ ['武田信玄','bus',1,10,1,2,1,'shingen'],['飯富虎昌','ash',1,8,2,2],['馬場信春','ash',1,9,3,3],['武田信繁','sam',1,7,2,3],['武田の弓足軽','arc',1,9,1,2],['武田の鉄砲足軽','gun',1,11,2,2],['三ツ者','nin',1,8,1,2],['山本勘助','onm',1,11,0,2]];
 const TEAM=['#3a78c9','#b3263b'];
 let auto=false,U=[],cur=null,phase='idle',R=null,act=null,pend=null,endTurn=null,inspect=null,HL=new Map(),fx=[],pops=[],over=false,gid=0,rot=0,zoom=1;
 const cv=$('#cv'),ctx=cv.getContext('2d');let VW=800,VH=520,dpr=1;const cam={x:400,y:260};let pan={x:0,y:0},drag=null,dragged=false;
@@ -118,7 +119,7 @@ function proj(x,y,z){const[a,b]=rc(x,y);return[400+(a-b)*TW,96+(a+b)*TH-z*ZH]}
 
 function init(){
  gid++;over=false;fx=[];pops=[];HL=new Map();pend=null;inspect=null;$('#over').classList.remove('on');
- U=ROSTER.map(([name,c,team,x,y,f,ld])=>{const k=CL[c];const u={name,c,team,x,y,f,leader:!!ld,alive:true,lv:team?3:2,exp:0,...JSON.parse(JSON.stringify(k))};
+ U=ROSTER.map(([name,c,team,x,y,f,ld,look])=>{const k=CL[c];const u={name,c,team,x,y,f,look,leader:!!ld,alive:true,lv:team?3:2,exp:0,...JSON.parse(JSON.stringify(k))};
   if(ld){u.hp+=team?24:8;u.atk+=team?4:2;u.def+=team?2:1}
   u.arm=(team===0&&pref[name])||DEFARM[c];u.bdef=u.def-ARM[DEFARM[c]].d;u.def=u.bdef+ARM[u.arm].d;
   u.mhp=u.hp;u.mmp=u.mp;u.wt=0;u.rx=x;u.ry=y;u.rz=H[y][x];u.ox=0;u.oy=0;return u});
@@ -203,7 +204,7 @@ async function loop(g){
   if(g!==gid)return;
   u.wt=wtCost(u)-(u.moved?0:20)-(u.acted?0:20);phase='idle';HL=new Map();
   const r=result();if(r){over=true;$('#ovt').textContent=r==='win'?'勝ち戦':'負け戦';
-   $('#ovp').textContent=r==='win'?'鬼頭弾正、討ち取ったり。朝霧家の名が天下に轟く。':'宗継、討死。朝霧勢は総崩れとなった…';$('#over').classList.add('on');ui();return}
+   $('#ovp').textContent=r==='win'?'信玄、討ち取ったり！ 川中島に上杉の名が轟く。':'謙信、討死。上杉勢は越後へ退いた…';$('#over').classList.add('on');ui();return}
  }
 }
 
@@ -328,14 +329,14 @@ function drawUnit(u,t){
  // 向きマーカー
  const p1=proj(u.rx+fx*.46,u.ry+fy*.46,u.rz),p2=proj(u.rx+fx*.22-fy*.2,u.ry+fy*.22+fx*.2,u.rz),p3=proj(u.rx+fx*.22+fy*.2,u.ry+fy*.22-fx*.2,u.rz);
  ctx.globalAlpha=fade*.9;poly([p1,p2,p3],TEAM[u.team]);
- const[sa,sb]=svec(DIRS[u.f]),front=sa+sb>0,flip=sa-sb>=0?1:-1,L=LOOK[u.c];
+ const[sa,sb]=svec(DIRS[u.f]),front=sa+sb>0,flip=sa-sb>=0?1:-1,L=u.look?LOOKX[u.look]:LOOK[u.c];
  const bob=u===cur&&u.alive?Math.sin(t/220)*1.5:0,hurt=u.hurt&&t-u.hurt<300?Math.sin((t-u.hurt)/20)*2:0;
  ctx.save();ctx.translate(cx+hurt,cy);
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,0,13,5,0,0,7);ctx.fill();
  ctx.translate(0,bob);ctx.scale(flip,1);
  if(!u.alive)ctx.rotate(Math.min(1,(t-u.dead)/500)*1.2);
  const robe=u.c==='onm'||u.c==='sou',h=L.h;
- const flag=()=>{ln(-7,-22,-7,-62,'#3b2e22',1.6);ctx.fillStyle=TEAM[u.team];ctx.fillRect(-7,-62,10,15);ctx.fillStyle='#f4ecd8';ctx.beginPath();ctx.arc(-2,-54.5,2.6,0,7);ctx.fill()};
+ const flag=()=>{ln(-7,-22,-7,-62,'#3b2e22',1.6);ctx.fillStyle=TEAM[u.team];ctx.fillRect(-7,-62,10,15);ctx.save();ctx.translate(-2,-54.5);ctx.scale(flip,1);ctx.fillStyle='#f4ecd8';ctx.font='700 9px "Shippori Mincho B1",serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(MON[u.team],0,.5);ctx.restore()};
  if(front)flag();
  ctx.fillStyle='#2b2620';ctx.fillRect(-6,-10,5,10);ctx.fillRect(1,-10,5,10);
  rr(robe?-10:-9,-27,robe?20:18,robe?25:18,5,L.b);
@@ -349,9 +350,10 @@ function drawUnit(u,t){
   else if(c==='ash'){ln(11,0,11,-60,'#3b2a1c',2);poly([[11,-69],[9,-60],[13,-60]],'#dfe4ea')}
   else if(c==='arc'){ctx.strokeStyle='#5a3a1c';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(10,-54);ctx.quadraticCurveTo(21,-28,10,-6);ctx.stroke();ln(10,-54,10,-6,'#eee',.8)}
   else if(c==='gun'){ln(-2,-19,20,-26,'#5a3a1c',3.5);ln(6,-22,23,-27,'#2a2a2e',1.8)}
-  else if(c==='onm'){ctx.fillStyle='#f6f0dc';ctx.fillRect(8,-25,6,10);ctx.fillStyle='#b3263b';ctx.fillRect(10,-23,2,6)}
+  else if(c==='onm'){ln(9,-14,13,-25,'#3b2a1c',2);ctx.fillStyle='#1d1b1a';ctx.beginPath();ctx.arc(14,-30,5.5,0,7);ctx.fill();ctx.strokeStyle='#e8c45a';ctx.lineWidth=1.2;ctx.stroke()}
   else if(c==='nin'){ln(4,-14,14,-25,'#cfd5dc',2.2)}};
  if(!front)wpn();
+ if(L.mane){ctx.fillStyle='#f4f1ea';ctx.beginPath();ctx.ellipse(-5,-28,7,14,.35,0,7);ctx.fill()}
  ctx.fillStyle='#f1c9a0';ctx.beginPath();ctx.arc(0,-34,8,0,7);ctx.fill();
  if(h==='kabuto'){ctx.fillStyle=L.c;if(!front){ctx.beginPath();ctx.arc(0,-34,9,0,7);ctx.fill()}ctx.beginPath();ctx.arc(0,-36,9,Math.PI,0);ctx.fill();ctx.fillRect(-11,-37,22,3);
   const up=u.c==='bus'?5:0;ctx.strokeStyle='#e8c45a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-43);ctx.lineTo(-6,-52-up);ctx.moveTo(0,-43);ctx.lineTo(6,-52-up);ctx.stroke();
