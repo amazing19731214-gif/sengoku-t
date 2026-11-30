@@ -107,10 +107,12 @@ button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
 .tcard .y{font:800 clamp(18px,5vw,24px) "Shippori Mincho B1",serif;color:#f0d27a;letter-spacing:.2em}
 .tcard h3{font:800 clamp(32px,9vw,54px)/1.15 "Shippori Mincho B1",serif;margin:10px 0;letter-spacing:.08em;text-wrap:balance}
 .tcard .pl{color:#c9c2b2;font-size:15px}.tcard .nx2{margin-top:28px;color:#8a9a8e;font-size:13px}
-.tbox{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,760px);background:#f3ecdc;color:#1e1b17;border-radius:14px;padding:14px 16px 22px;display:none;box-shadow:0 12px 40px #000b;border-top:5px solid #9e1f25}
+.tbox{position:absolute;left:50%;bottom:max(12vh,calc(env(safe-area-inset-bottom) + 24px));transform:translateX(-50%);width:min(92vw,760px);background:#f3ecdc;color:#1e1b17;border-radius:14px;padding:14px 16px 22px;display:none;box-shadow:0 12px 40px #000b;border-top:5px solid #9e1f25}
 .tbox.on{display:block}
 .tbox .who{display:flex;align-items:center;gap:10px;margin-bottom:8px}.tbox .who b{font:800 19px "Shippori Mincho B1",serif}
 .tbox .tp{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none}
+.tbox .big{display:none;position:absolute;left:12px;bottom:100%;margin-bottom:14px;width:min(46vw,220px);aspect-ratio:1;object-fit:cover;border-radius:16px;box-shadow:0 12px 36px #000c;border:3px solid #f3ecdc}
+@media(min-height:700px){.tbox.has-big .tp{display:none}.tbox .big{display:block}}
 .tbox p{margin:0;font-size:17px;line-height:1.75;min-height:3.5em}
 .tbox.narr{background:#10160fee;color:#ece6d8;border-top-color:#f0d27a}.tbox.narr p{font-family:"Shippori Mincho B1",serif}
 .tbox .nx{position:absolute;right:14px;bottom:6px;font-size:12px;color:#8a8070;animation:blink 1.2s infinite}
@@ -684,7 +686,7 @@ function talk(lines){return new Promise(res=>{let i=0,done=false;const T=$('#tal
    if(l[1]==='key'){C.innerHTML='<div><p class="hs">――ことり。</p></div>';keySnd();T.busy=1;setTimeout(()=>{if(!done)T.classList.add('dark')},1100);setTimeout(()=>{if(done)return;T.busy=0;step();setTimeout(()=>T.classList.remove('dark'),600)},1100+1500+1800);return}}
   if(l[0]==='@'){C.innerHTML=`<div><div class="y">${l[1]}</div><h3>${l[2]}</h3><div class="pl">${l[3]||''}</div><div class="nx2">タップで進む</div></div>`;C.classList.add('on');B.className='tbox'}
   else if(l[0]==='*'){C.classList.remove('on');B.className='tbox on narr';B.style.borderTopColor='';B.innerHTML=`<p>${l[1]}</p><span class="nx">▼</span>`}
-  else{C.classList.remove('on');B.className='tbox on';B.style.borderTopColor=spkCol(l[0]);B.innerHTML=`<div class="who">${porH(l[0],'tp')}<b>${l[0]}</b></div><p>「${l[1]}」</p><span class="nx">▼</span>`}};
+  else{C.classList.remove('on');B.className='tbox on';B.style.borderTopColor=spkCol(l[0]);B.classList.toggle('has-big',!!PORT[l[0]]);B.innerHTML=`${PORT[l[0]]?`<img class="big" src="${PORT[l[0]]}" alt="">`:''}<div class="who">${porH(l[0],'tp')}<b>${l[0]}</b></div><p>「${l[1]}」</p><span class="nx">▼</span>`}};
  T.onclick=()=>{if(!T.busy)step()};$('#tskip').onclick=e=>{e.stopPropagation();i=lines.length;step()};step()})}
 const SKEY='sengoku-t-story-v1';
 function normSV(v){v.learn=v.learn||{};v.inv=v.inv||[];v.eq=v.eq||{};v.got=v.got||[];return v}
