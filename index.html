@@ -227,8 +227,9 @@ function init(id){
  rot=ST.rot!==undefined?ST.rot:(PT?2:0);DG=ST.win.goal?distField(ST.win.goal[0],ST.win.goal[1]):null;
  const usedAcc=new Set();
  U=ST.roster.map((o,i)=>{const k=CL[o.c],e=o.t!==PT,bon=!!ST.bonus;
-  const u={id:i,name:o.n,c:o.c,team:o.t,x:o.x,y:o.y,f:o.f,look:o.look,set:o.set,esc:!!o.esc,small:!!o.small,noflag:!!(o.noflag||o.esc),vip:ST.win.who===o.n,leader:!!o.ld,alive:true,lv:e&&bon?3:2,exp:0,...JSON.parse(JSON.stringify(k))};
+  const u={id:i,name:o.n,c:o.c,team:o.t,x:o.x,y:o.y,f:o.f,look:o.look,set:o.set,esc:!!o.esc,small:!!o.small,noflag:!!(o.noflag||o.esc),vip:ST.win.who===o.n,leader:!!o.ld,alive:true,lv:2,exp:0,...JSON.parse(JSON.stringify(k))};
   if(o.ld){u.hp+=e&&bon?24:8;u.atk+=e&&bon?4:2;u.def+=e&&bon?2:1}
+  if(e){const named=!/の|野伏り|村人/.test(o.n);u.lv+=(o.ld||named?1:0)+(bon?(o.ld?2:1):0);if(named&&!o.ld){u.hp+=4;u.atk+=1}}
   if(e&&mode==='story'&&SV&&SV.diff==='easy'){u.hp=Math.round(u.hp*.85);u.atk=Math.round(u.atk*.85);u.mag=Math.round(u.mag*.85)}
   if(o.t===PT&&mode==='story'&&SV&&!o.esc){normSV(SV);const L=SV.lvs[o.n];if(L&&L.lv>u.lv){const n=L.lv-u.lv;u.lv=L.lv;u.hp+=4*n;u.atk+=2*n;u.def+=n;u.mag+=2*n}if(L)u.exp=L.lv>=u.lv?L.exp:0}
   u.lv0=u.lv;u.arm=(o.t===PT&&pref[o.n])||DEFARM[o.c];u.bdef=u.def-ARM[DEFARM[o.c]].d;
@@ -767,7 +768,8 @@ async function moveAlong(u,tx,ty,prev){
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2800)}
 function addLoot(t){const k=ST.id+':'+t.id+':'+t.acc;if(!RW.it.some(v=>v.key===k))RW.it.push({key:k,k:t.acc})}
-async function gainExp(u,n,quiet){u.exp+=n;if(!quiet)pop(u,'経験+'+n,'#bfe6ff');if(u.exp>=100){u.exp-=100;u.lv++;u.mhp+=4;u.hp+=4;u.atk+=2;u.def+=1;u.mag+=2;if(u.batk!==undefined){u.batk+=2;u.bdef+=1;u.bmhp+=4}pop(u,'LEVEL UP!','#9fd8ff');await sleep(500)}}
+function xpm(u,t){return Math.min(2.5,Math.max(.5,1+.25*(t.lv-u.lv)))}
+async function gainExp(u,n,quiet,tag){u.exp+=n;if(!quiet)pop(u,'経験+'+n+(tag||''),tag==='（格上）'?'#ffe08a':'#bfe6ff');while(u.exp>=100){u.exp-=100;u.lv++;u.mhp+=4;u.hp+=4;u.atk+=2;u.def+=1;u.mag+=2;if(u.batk!==undefined){u.batk+=2;u.bdef+=1;u.bmhp+=4}pop(u,'LEVEL UP!','#9fd8ff');await sleep(500)}}
 async function perform(u,ac,tx,ty){const drilled=[];
  cur0=u;const phys=ac==='atk'||!!(SK[ac]&&SK[ac].m);
  if(ac==='steal'){const t=unitAt(tx,ty);u.f=faceTo(u.x,u.y,tx,ty);const dx=tx-u.x,dy=ty-u.y;await tween(200,p=>{const q=Math.sin(Math.PI*p)*.3;u.ox=dx*q;u.oy=dy*q});u.ox=u.oy=0;
@@ -779,10 +781,10 @@ async function perform(u,ac,tx,ty){const drilled=[];
  else if(phys||ac==='fire'){if(u.c==='gun'&&phys&&ac!=='toseki')fx.push({k:'smoke',x:u.x,y:u.y,t0:performance.now()});const f={k:ac==='toseki'?'stone':phys?(u.c==='gun'?'bullet':'arrow'):'ball',a:[u.x,u.y,H[u.y][u.x]+1.6],b:[tx,ty,H[ty][tx]+.8],p:0};fx.push(f);await tween(phys?(u.c==='gun'?140:300):420,p=>f.p=p);fx.splice(fx.indexOf(f),1);
   if(ac==='fire')fx.push({k:'burst',t:aoe(tx,ty),t0:performance.now()})}
  else fx.push({k:'spark',x:tx,y:ty,t0:performance.now()});
- let kills=0;
+ let kills=0;const killed=[];
  for(const t of tg){const f=forecast(u,u.x,u.y,t,ac),drill=ac!=='atk'&&!!(SK[ac]&&SK[ac].m)&&t.team===u.team&&t!==u;if(drill){f.amt=Math.max(1,Math.round(f.amt*.5));f.hit=100}
   if(f.heal){t.hp=Math.min(t.mhp,t.hp+f.amt);pop(t,'+'+f.amt,'#8dffa8');continue}
-  if(Math.random()*100<f.hit){t.hp=drill?Math.max(1,t.hp-f.amt):Math.max(0,t.hp-f.amt);if(drill){drilled.push(t);setTimeout(()=>pop(t,'稽古 経験+10','#9cd8ae'),200)}t.hurt=performance.now();pop(t,f.amt+(f.dn&&f.dn!=='正面'?' '+f.dn+'!':''),f.dn==='背後'?'#ffd56a':'#fff');
+  if(Math.random()*100<f.hit){t.hp=drill?Math.max(1,t.hp-f.amt):Math.max(0,t.hp-f.amt);if(drill){drilled.push(t);setTimeout(()=>pop(t,'稽古 経験+'+Math.round(10*xpm(t,u)),'#9cd8ae'),200)}t.hurt=performance.now();pop(t,f.amt+(f.dn&&f.dn!=='正面'?' '+f.dn+'!':''),f.dn==='背後'?'#ffd56a':'#fff');
    const S=SK[ac];if(S&&S.m&&t.hp>0){pop(t,S.n,'#ffd56a');
     if(S.cls&&mode==='story'&&t.team===PT&&t!==u&&S.cls.includes(t.c)&&!t.sk.includes(ac)&&!RW.sk.some(v=>v[0]===t.name&&v[1]===ac)){RW.sk.push([t.name,ac]);toast(`${t.name}は『${S.n}』のコツをつかんだ`)}
     if(S.eff==='delay'){t.wt+=35}
@@ -793,7 +795,7 @@ async function perform(u,ac,tx,ty){const drilled=[];
       if(!(inb(nx,ny)&&!WA[ny][nx]&&!unitAt(nx,ny)&&H[ny][nx]-H[t.y][t.x]<=2)){if(S.eff==='push2'){const b=k===0?6:3;t.hp=drill?Math.max(1,t.hp-b):Math.max(0,t.hp-b);const o=unitAt(nx,ny);if(o&&o.alive){o.hp=Math.max(1,o.hp-3);pop(o,'3','#fff')}setTimeout(()=>pop(t,'激突 '+b,'#ffb36a'),250)}break}
       const x0=t.x,y0=t.y,z0=H[y0][x0],z1=H[ny][nx];t.x=nx;t.y=ny;await tween(150,p=>{t.rx=x0+dx*p;t.ry=y0+dy*p;t.rz=z0+(z1-z0)*p});t.rx=nx;t.ry=ny;t.rz=z1}}}
    if(t.hp<=0&&t.acc&&t.loot&&t.team!==PT&&mode==='story'){const n=ACC[t.acc].n;addLoot(t);setTimeout(()=>{pop(t,n+'を手に入れた','#ffe58a');toast(`${t.name}の${n}を手に入れた（勝てば入手）`)},700)}
-   if(t.hp<=0){t.alive=false;t.dead=performance.now();kills++;setTimeout(()=>pop(t,t.ret?'退却':'討死',t.ret?'#ffd56a':'#ff8a8a'),350)}}
+   if(t.hp<=0){t.alive=false;t.dead=performance.now();kills++;killed.push(t);setTimeout(()=>pop(t,t.ret?'退却':'討死',t.ret?'#ffd56a':'#ff8a8a'),350)}}
   else pop(t,'MISS','#b9c2d0')}
  if(phys&&u.alive)for(const t of tg){if(!u.alive)break;if(!t.alive||t===u||!t.sk.includes('hangeki')||dist(u.x,u.y,t.x,t.y)!==1)continue;
   const drill=t.team===u.team,f=forecast(t,t.x,t.y,u,'atk');f.amt=Math.max(1,Math.round(f.amt*.6*(drill?.5:1)));if(drill)f.hit=100;
@@ -804,8 +806,8 @@ async function perform(u,ac,tx,ty){const drilled=[];
    if(u.hp<=0){if(u.acc&&u.loot&&u.team!==PT&&mode==='story')addLoot(u);u.alive=false;u.dead=performance.now();setTimeout(()=>pop(u,u.ret?'退却':'討死',u.ret?'#ffd56a':'#ff8a8a'),350)}}
   else setTimeout(()=>pop(u,'MISS','#b9c2d0'),200)}
  await sleep(650);
- for(const v of drilled)if(v.alive)await gainExp(v,10,true);
- if(u.alive)await gainExp(u,20+kills*30);
+ for(const v of drilled)if(v.alive)await gainExp(v,Math.round(10*xpm(v,u)),true);
+ if(u.alive){const fo=tg.filter(t=>t!==u&&(t.team!==u.team||drilled.includes(t)));const bm=fo.length?Math.max(...fo.map(t=>xpm(u,t))):1;const n=Math.round(20*bm+killed.reduce((a,t)=>a+30*xpm(u,t),0));await gainExp(u,n,false,bm>1.01?'（格上）':bm<.99?'（格下）':'')}
 }
 
 /* ---------- 手番 ---------- */
