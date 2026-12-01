@@ -774,17 +774,17 @@ async function perform(u,ac,tx,ty){
   if(ac==='fire')fx.push({k:'burst',t:aoe(tx,ty),t0:performance.now()})}
  else fx.push({k:'spark',x:tx,y:ty,t0:performance.now()});
  let kills=0;
- for(const t of tg){const f=forecast(u,u.x,u.y,t,ac);
+ for(const t of tg){const f=forecast(u,u.x,u.y,t,ac),drill=ac!=='atk'&&!!(SK[ac]&&SK[ac].m)&&t.team===u.team&&t!==u;if(drill){f.amt=Math.max(1,Math.round(f.amt*.5));f.hit=100}
   if(f.heal){t.hp=Math.min(t.mhp,t.hp+f.amt);pop(t,'+'+f.amt,'#8dffa8');continue}
-  if(Math.random()*100<f.hit){t.hp=Math.max(0,t.hp-f.amt);t.hurt=performance.now();pop(t,f.amt+(f.dn&&f.dn!=='正面'?' '+f.dn+'!':''),f.dn==='背後'?'#ffd56a':'#fff');
+  if(Math.random()*100<f.hit){t.hp=drill?Math.max(1,t.hp-f.amt):Math.max(0,t.hp-f.amt);if(drill)setTimeout(()=>pop(t,'稽古','#9cd8ae'),200);t.hurt=performance.now();pop(t,f.amt+(f.dn&&f.dn!=='正面'?' '+f.dn+'!':''),f.dn==='背後'?'#ffd56a':'#fff');
    const S=SK[ac];if(S&&S.m&&t.hp>0){pop(t,S.n,'#ffd56a');
-    if(S.cls&&mode==='story'&&u.team!==PT&&t.team===PT&&S.cls.includes(t.c)&&!t.sk.includes(ac)&&!RW.sk.some(v=>v[0]===t.name&&v[1]===ac)){RW.sk.push([t.name,ac]);toast(`${t.name}は『${S.n}』のコツをつかんだ`)}
+    if(S.cls&&mode==='story'&&t.team===PT&&t!==u&&S.cls.includes(t.c)&&!t.sk.includes(ac)&&!RW.sk.some(v=>v[0]===t.name&&v[1]===ac)){RW.sk.push([t.name,ac]);toast(`${t.name}は『${S.n}』のコツをつかんだ`)}
     if(S.eff==='delay'){t.wt+=35}
     if(S.eff==='break'){t.bdef-=3;rdef(t);setTimeout(()=>pop(t,'防−3','#ffb0a0'),300)}
     if(S.eff==='bind'){t.bind=1}
     if(S.eff==='push'||S.eff==='push2'){const sx=Math.sign(t.x-u.x),sy=Math.sign(t.y-u.y),[dx,dy]=Math.abs(t.x-u.x)>=Math.abs(t.y-u.y)?[sx,0]:[0,sy],n=S.eff==='push2'?2:1;
      for(let k=0;k<n;k++){const nx=t.x+dx,ny=t.y+dy;
-      if(!(inb(nx,ny)&&!WA[ny][nx]&&!unitAt(nx,ny)&&H[ny][nx]-H[t.y][t.x]<=2)){if(S.eff==='push2'){const b=k===0?6:3;t.hp=Math.max(0,t.hp-b);const o=unitAt(nx,ny);if(o&&o.alive){o.hp=Math.max(1,o.hp-3);pop(o,'3','#fff')}setTimeout(()=>pop(t,'激突 '+b,'#ffb36a'),250)}break}
+      if(!(inb(nx,ny)&&!WA[ny][nx]&&!unitAt(nx,ny)&&H[ny][nx]-H[t.y][t.x]<=2)){if(S.eff==='push2'){const b=k===0?6:3;t.hp=drill?Math.max(1,t.hp-b):Math.max(0,t.hp-b);const o=unitAt(nx,ny);if(o&&o.alive){o.hp=Math.max(1,o.hp-3);pop(o,'3','#fff')}setTimeout(()=>pop(t,'激突 '+b,'#ffb36a'),250)}break}
       const x0=t.x,y0=t.y,z0=H[y0][x0],z1=H[ny][nx];t.x=nx;t.y=ny;await tween(150,p=>{t.rx=x0+dx*p;t.ry=y0+dy*p;t.rz=z0+(z1-z0)*p});t.rx=nx;t.ry=ny;t.rz=z1}}}
    if(t.hp<=0&&t.acc&&t.loot&&t.team!==PT&&mode==='story'){const n=ACC[t.acc].n;addLoot(t);setTimeout(()=>{pop(t,n+'を手に入れた','#ffe58a');toast(`${t.name}の${n}を手に入れた（勝てば入手）`)},700)}
    if(t.hp<=0){t.alive=false;t.dead=performance.now();kills++;setTimeout(()=>pop(t,t.ret?'退却':'討死',t.ret?'#ffd56a':'#ff8a8a'),350)}}
@@ -869,7 +869,7 @@ function setHL(){
   if(pend&&act==='fire')for(const[a,b]of aoe(pend[0],pend[1]))HL.set(key(a,b),'rgba(255,160,40,.6)')}
 }
 function validT(x,y){if(!inRange(cur,cur.x,cur.y,x,y,act))return false;const t=unitAt(x,y);
- if(act==='atk'||(SK[act]&&SK[act].m))return !!t&&t.team!==cur.team;if(act==='steal')return !!t&&t.team!==cur.team&&!!t.acc&&t.loot;if(act==='heal')return !!t&&t.team===cur.team;return targetsOf('fire',x,y).length>0}
+ if(act==='atk')return !!t&&t.team!==cur.team;if(SK[act]&&SK[act].m)return !!t&&t!==cur;if(act==='steal')return !!t&&t.team!==cur.team&&!!t.acc&&t.loot;if(act==='heal')return !!t&&t.team===cur.team;return targetsOf('fire',x,y).length>0}
 const btn=(a,l,dis,cls)=>`<button data-a="${a}"${dis?' disabled':''}${cls?` class="${cls}"`:''}>${l}</button>`;
 function ui(){
  const c=$('#cmds'),u=cur,m=$('#msg');let h='',msg='';
@@ -888,7 +888,7 @@ function showInfo(){
  let ex='';
  if(phase==='target'&&pend&&act==='steal'){const t=unitAt(pend[0],pend[1]);if(t&&t.acc)ex=`<div class="fc">${t.name}の<strong>${ACC[t.acc].n}</strong>を盗む（防−${ACC[t.acc].d}・重さ−${ACC[t.acc].w}）</div>`}
  else if(phase==='target'&&pend){const t=targetsOf(act,pend[0],pend[1]);
-  ex='<div class="fc">'+t.map(v=>{const f=forecast(cur,cur.x,cur.y,v,act);return f.heal?`${v.name}：回復 <strong>${f.amt}</strong>`:`${v.name}：ダメージ <strong>${f.amt}</strong>　命中 ${f.hit}%${f.dn?'　'+f.dn:''}${v.team===cur.team?'（味方）':''}`}).join('<br>')+'</div>'}
+  ex='<div class="fc">'+t.map(v=>{const f=forecast(cur,cur.x,cur.y,v,act);const dr=act!=='atk'&&SK[act]&&SK[act].m&&v.team===cur.team&&v!==cur;if(dr)return `${v.name}：<strong>稽古</strong>　ダメージ ${Math.max(1,Math.round(f.amt*.5))}（倒れない）${SK[act].cls.includes(v.c)&&!v.sk.includes(act)?'　この技を覚えられる':''}`;return f.heal?`${v.name}：回復 <strong>${f.amt}</strong>`:`${v.name}：ダメージ <strong>${f.amt}</strong>　命中 ${f.hit}%${f.dn?'　'+f.dn:''}${v.team===cur.team?'（味方）':''}`}).join('<br>')+'</div>'}
  el.innerHTML=`${porH(u.name,'por',u.team)}<div class="nm"><b>${u.name}</b><span>${CL[u.c].n}　Lv${u.lv}${u.leader?'　指揮官':''}${u.esc?'　送り届ける者':''}</span></div>
  <div class="row"><span>HP</span><div class="bar"><b style="width:${u.hp/u.mhp*100}%;background:#c23a3a"></b></div><em>${u.hp}/${u.mhp}</em></div>
  <div class="row"><span>MP</span><div class="bar"><b style="width:${u.mmp?u.mp/u.mmp*100:0}%;background:#3a78c9"></b></div><em>${u.mp}/${u.mmp}</em></div>
