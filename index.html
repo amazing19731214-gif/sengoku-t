@@ -176,6 +176,7 @@ const CL={
  nin:{n:'忍び',hp:34,mp:12,atk:19,def:6,mag:8,res:8,spd:11,mv:5,jp:3,r:[1,1],sk:[]},
  vil:{n:'村人',hp:50,mp:0,atk:5,def:8,mag:2,res:6,spd:8,mv:4,jp:2,r:[1,1],sk:[]},
  nob:{n:'野伏り',hp:34,mp:0,atk:15,def:6,mag:2,res:5,spd:8,mv:4,jp:2,r:[1,1],sk:[]}};
+const INNATE={'村上義清':['heishu'],'上杉謙信':['kuruma']};
 const SK={fire:{n:'火計',mp:12,r:[1,4]},heal:{n:'加持祈祷',mp:8,r:[0,3]},kuzushi:{n:'崩し突き',mp:0,r:[1,2],cls:['ash'],m:1,eff:'push',ds:'突いて1マス押し戻す'},
  ashibarai:{n:'足払い',mp:0,r:[1,1],cls:['sam','ash','nin'],m:.7,eff:'delay',ds:'相手の次の手番を遅らせる'},
  kabuto:{n:'兜割り',mp:0,r:[1,1],cls:['sam','bus'],m:1,eff:'break',ds:'相手の防御をこの戦の間3下げる'},
@@ -186,6 +187,8 @@ const SK={fire:{n:'火計',mp:12,r:[1,4]},heal:{n:'加持祈祷',mp:8,r:[0,3]},k
  toseki:{n:'投石',mp:0,r:[2,4],cls:['ash','arc','nin','gun'],m:.7,ranged:1,hitb:15,ds:'離れた敵に石を投げる。よく当たる'},
  steal:{n:'盗む',mp:0,r:[1,1]},
  hangeki:{n:'反撃',passive:1,cls:['sam','bus','ash','nin'],ds:'隣から攻撃されると、すぐにやり返す（威力0.6倍）'},
+ heishu:{n:'兵種組み',mp:6,r:[0,0],ds:'周り2マスの味方の手番を早める（村上義清の技）'},
+ kuruma:{n:'車懸り',mp:8,r:[1,1],m:1,ds:'斬りかかると、敵の隣にいる味方が次々と新手で攻めかかる（各0.6倍）'},
  teate:{n:'手当',mp:0,r:[0,1],ds:'自分か隣の味方の傷を手当てする'}};
 const ACC={kotate:{n:'小盾',d:3,w:5},hachigane:{n:'鉢金',d:1,w:1},kote:{n:'籠手',atk:2,w:3},jinbaori:{n:'陣羽織',res:4,w:2},meiba:{n:'名馬',mv:1,w:4},mamori:{n:'守り札',hp:8,w:0},waraji:{n:'早足の草鞋',jp:1,w:0},oosode:{n:'大袖',d:5,w:9}};
 const accDs=k=>{const a=ACC[k],p=[];if(a.d)p.push('防+'+a.d);if(a.atk)p.push('攻+'+a.atk);if(a.res)p.push('魔防+'+a.res);if(a.mv)p.push('移動+'+a.mv);if(a.jp)p.push('跳躍+'+a.jp);if(a.hp)p.push('HP+'+a.hp);p.push('重'+a.w);return p.join(' ')};
@@ -233,7 +236,7 @@ function init(id){
   if(e&&mode==='story'&&SV&&SV.diff==='easy'){u.hp=Math.round(u.hp*.85);u.atk=Math.round(u.atk*.85);u.mag=Math.round(u.mag*.85)}
   if(o.t===PT&&mode==='story'&&SV&&!o.esc){normSV(SV);const L=SV.lvs[o.n];if(L&&L.lv>u.lv){const n=L.lv-u.lv;u.lv=L.lv;u.hp+=4*n;u.atk+=2*n;u.def+=n;u.mag+=2*n}if(L)u.exp=L.lv>=u.lv?L.exp:0}
   u.lv0=u.lv;u.arm=(o.t===PT&&pref[o.n])||DEFARM[o.c];u.bdef=u.def-ARM[DEFARM[o.c]].d;
-  if(o.sk2)u.sk.push(...o.sk2);u.loot=!!o.loot;u.acc=o.acc||null;
+  if(o.sk2)u.sk.push(...o.sk2);for(const k of INNATE[o.n]||[])if(!u.sk.includes(k))u.sk.push(k);u.loot=!!o.loot;u.acc=o.acc||null;
   if(o.t===PT&&mode==='story'&&SV){normSV(SV);for(const k of SV.learn[o.n]||[])if(!u.sk.includes(k)&&SK[k]&&(SK[k].cls||[]).includes(o.c))u.sk.push(k);
    const id=SV.eq[o.n],it=SV.inv.find(v=>v.id===id);if(it&&!usedAcc.has(id)){u.acc=it.k;u.accId=id;usedAcc.add(id)}}
   if(o.hpm){u.hp=Math.round(u.hp*o.hpm);u.hpmD=4}rdef(u);u.mhp=u.hp;u.mmp=u.mp;u.batk=u.atk;u.bres=u.res;u.bmv=u.mv;u.bjp=u.jp;u.bmhp=u.mhp;rdef(u);u.hp=u.mhp;if(o.hpr)u.hp=Math.round(u.mhp*o.hpr);u.ret=!!o.ret;u.wt=0;u.rx=o.x;u.ry=o.y;u.rz=H[o.y][o.x];u.ox=0;u.oy=0;return u});
@@ -398,6 +401,8 @@ const SCENES={
   ['弥吉','帰ったら飯にしよう。残りは、そのときだ'],
   ['*','【動かし方】手番が来た武将の「移動」を押すと、動けるマスが青く光ります。行きたいマスをタップしてください。'],
   ['*','【攻撃】敵の近くで「攻撃」を押し、赤く光った敵をタップ。もう一度タップで攻撃します。敵の背後から攻めると大きな痛手を与えられます。'],
+  ['村上義清','槍は槍、弓は弓で組め。組んだ隊は、すぐ次が出せる'],
+  ['*','村上義清は技『兵種組み』を使えます。周り2マス以内の味方の手番が早く回ってきます（気力を使うので一戦に一度）。'],
   ['*','勝利条件：武田の先鋒大将・板垣信方を退ける<br>敗北条件：村上義清の討死']],
  s1post:[['村上の家臣','板垣信方、討ち取りました！ 武田の先鋒、総崩れにございます'],
   ['村上義清','深追いはするな。晴信は、また来る'],
@@ -587,6 +592,11 @@ const SCENES={
   ['*','信繁の隊が崩れ、武田の本陣までの道が開いた。'],
   ['上杉謙信','義清殿、道を開けてくれ。信玄の顔を、この目で見る'],
   ['村上義清','お供します'],
+  ['上杉謙信','組み方は、義清殿に教わったとおりにしてある。槍は槍、弓は弓で固め、一隊が当たったら、すぐ次の隊と入れ替える'],
+  ['村上義清','上田原で、わしが武田の先陣を崩したときのやり方ですな'],
+  ['上杉謙信','あれを、車の輪のように回す。信玄の旗本が息をつく暇を与えぬ'],
+  ['*','上杉謙信は技『車懸り』を使えます。敵に斬りかかると、その敵の隣にいる味方が次々と攻めかかります。'],
+  ['*','※「車懸りの陣」は『甲陽軍鑑』が伝える陣形で、本当にあったかは分かっていません。上杉の陣形が、村上義清の兵の組み方を取り入れたものだという説もあります。'],
   ['*','上杉謙信が「本陣」のマスにたどり着けば勝利です。'],
   ['*','勝利条件：上杉謙信を武田の本陣まで進める<br>敗北条件：上杉謙信の討死']],
  u5_post:[['*','謙信は、ただ一騎で本陣へ斬り込んだ。'],
@@ -747,6 +757,7 @@ function dirInfo(d,ax,ay){const dx=ax-d.x,dy=ay-d.y,L=Math.hypot(dx,dy)||1,[fx,f
  return c>0.5?['正面',1,0]:c<-0.5?['背後',1.5,20]:['側面',1.25,10]}
 function forecast(a,ax,ay,t,ac){
  const sm=SK[ac]&&SK[ac].m;if(sm){const f=forecast(a,ax,ay,t,'atk');f.amt=Math.max(1,Math.round(f.amt*sm));if(SK[ac].hitb)f.hit=Math.min(99,f.hit+SK[ac].hitb);return f}
+ if(ac==='heishu')return{amt:0,hit:100,buff:1};
  if(ac==='heal')return{amt:Math.round(a.mag*1.1+10),hit:100,heal:1};
  if(ac==='teate')return{amt:Math.round(8+a.lv*2+a.mag*.3),hit:100,heal:1};
  if(ac==='fire')return{amt:Math.max(1,Math.round(a.mag*1.6-t.res*.7)),hit:95};
@@ -754,7 +765,7 @@ function forecast(a,ax,ay,t,ac){
  return{amt:Math.max(1,Math.round((a.atk*1.5-t.def*.8)*(dn==='背後'&&a.c==='nin'?1.8:dm)*hm)),hit:Math.max(25,Math.min(99,(a.c==='arc'?72:a.c==='gun'?58:78)+hb+hd*3)),dn};
 }
 function aoe(x,y){return[[x,y],...DIRS.map(([dx,dy])=>[x+dx,y+dy])].filter(([a,b])=>inb(a,b))}
-function targetsOf(ac,x,y){if(ac==='yaribusuma'&&cur0){const t=unitAt(x,y),sx=Math.sign(x-cur0.x),sy=Math.sign(y-cur0.y),b=unitAt(x+sx,y+sy);return [t,b].filter(Boolean)}if(ac==='fire')return aoe(x,y).map(p=>unitAt(p[0],p[1])).filter(Boolean);const t=unitAt(x,y);return t?[t]:[]}
+function targetsOf(ac,x,y){if(ac==='yaribusuma'&&cur0){const t=unitAt(x,y),sx=Math.sign(x-cur0.x),sy=Math.sign(y-cur0.y),b=unitAt(x+sx,y+sy);return [t,b].filter(Boolean)}if(ac==='fire')return aoe(x,y).map(p=>unitAt(p[0],p[1])).filter(Boolean);if(ac==='heishu'){const c=unitAt(x,y);return alive().filter(v=>c&&v!==c&&v.team===c.team&&!v.esc&&dist(x,y,v.x,v.y)<=2)}const t=unitAt(x,y);return t?[t]:[]}
 
 /* ---------- 演出 ---------- */
 function pop(u,text,col){pops.push({x:u.x,y:u.y,z:H[u.y][u.x],text,col,t0:performance.now()})}
@@ -783,6 +794,7 @@ async function perform(u,ac,tx,ty){const drilled=[];
  else fx.push({k:'spark',x:tx,y:ty,t0:performance.now()});
  let kills=0;const killed=[];
  for(const t of tg){const f=forecast(u,u.x,u.y,t,ac),drill=ac!=='atk'&&!!(SK[ac]&&SK[ac].m)&&t.team===u.team&&t!==u;if(drill){f.amt=Math.max(1,Math.round(f.amt*.5));f.hit=100}
+  if(f.buff){t.wt=Math.max(0,t.wt-45);pop(t,'手番が早まる','#9fd8ff');continue}
   if(f.heal){t.hp=Math.min(t.mhp,t.hp+f.amt);pop(t,'+'+f.amt,'#8dffa8');continue}
   if(Math.random()*100<f.hit){t.hp=drill?Math.max(1,t.hp-f.amt):Math.max(0,t.hp-f.amt);if(drill){drilled.push(t);setTimeout(()=>pop(t,'稽古 経験+'+Math.round(10*xpm(t,u)),'#9cd8ae'),200)}t.hurt=performance.now();pop(t,f.amt+(f.dn&&f.dn!=='正面'?' '+f.dn+'!':''),f.dn==='背後'?'#ffd56a':'#fff');
    const S=SK[ac];if(S&&S.m&&t.hp>0){pop(t,S.n,'#ffd56a');
@@ -797,6 +809,14 @@ async function perform(u,ac,tx,ty){const drilled=[];
    if(t.hp<=0&&t.acc&&t.loot&&t.team!==PT&&mode==='story'){const n=ACC[t.acc].n;addLoot(t);setTimeout(()=>{pop(t,n+'を手に入れた','#ffe58a');toast(`${t.name}の${n}を手に入れた（勝てば入手）`)},700)}
    if(t.hp<=0){t.alive=false;t.dead=performance.now();kills++;killed.push(t);setTimeout(()=>pop(t,t.ret?'退却':'討死',t.ret?'#ffd56a':'#ff8a8a'),350)}}
   else pop(t,'MISS','#b9c2d0')}
+ if(ac==='kuruma'&&tg[0]&&tg[0].team!==u.team&&u.alive){const t=tg[0];let k=0;
+  for(const a of alive().filter(v=>v.team===u.team&&v!==u&&!v.esc&&v.c!=='vil'&&dist(v.x,v.y,t.x,t.y)===1)){if(!t.alive)break;k++;
+   await sleep(200);a.f=faceTo(a.x,a.y,t.x,t.y);const dx=t.x-a.x,dy=t.y-a.y;await tween(200,p=>{const q=Math.sin(Math.PI*p)*.35;a.ox=dx*q;a.oy=dy*q});a.ox=a.oy=0;
+   const f=forecast(a,a.x,a.y,t,'atk');f.amt=Math.max(1,Math.round(f.amt*.6));pop(a,'新手'+k,'#ffd56a');
+   if(Math.random()*100<f.hit){t.hp=Math.max(0,t.hp-f.amt);t.hurt=performance.now();setTimeout(()=>pop(t,String(f.amt),'#fff'),150);
+    if(t.hp<=0){if(t.acc&&t.loot&&t.team!==PT&&mode==='story')addLoot(t);t.alive=false;t.dead=performance.now();kills++;killed.push(t);setTimeout(()=>pop(t,t.ret?'退却':'討死',t.ret?'#ffd56a':'#ff8a8a'),350)}}
+   else setTimeout(()=>pop(t,'MISS','#b9c2d0'),150)}
+  if(k)toast(`車懸り！ 新手${k}隊が続けて攻めかかった`)}
  if(phys&&u.alive)for(const t of tg){if(!u.alive)break;if(!t.alive||t===u||!t.sk.includes('hangeki')||dist(u.x,u.y,t.x,t.y)!==1)continue;
   const drill=t.team===u.team,f=forecast(t,t.x,t.y,u,'atk');f.amt=Math.max(1,Math.round(f.amt*.6*(drill?.5:1)));if(drill)f.hit=100;
   await sleep(250);t.f=faceTo(t.x,t.y,u.x,u.y);const dx=u.x-t.x,dy=u.y-t.y;await tween(200,p=>{const q=Math.sin(Math.PI*p)*.35;t.ox=dx*q;t.oy=dy*q});t.ox=t.oy=0;
@@ -860,13 +880,14 @@ async function ai(u){
  let best=null;const consider=(sc,t,ac,x,y)=>{sc-=danger(t.x,t.y)*7;if(sc>0&&(!best||sc>best.sc))best={sc,t,ac,x,y}};
  for(const t of tiles)for(const ac of acts){
   if(ac==='heal'||ac==='teate'){for(const m of mates)if(m.hp<m.mhp*.6&&inRange(u,t.x,t.y,m.x,m.y,ac))consider(m.mhp-m.hp+(m.leader?15:0)-t.d,t,ac,m.x,m.y)}
+  else if(ac==='heishu'){const n=mates.filter(m=>m!==u&&!m.esc&&dist(t.x,t.y,m.x,m.y)<=2).length;if(n>=2)consider(n*7-t.d*.3,t,ac,t.x,t.y)}
   else if(ac==='fire'){for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!inRange(u,t.x,t.y,x,y,ac))continue;let sc=0,hit=0;
     for(const v of targetsOf(ac,x,y)){if(v===u)continue;const f=forecast(u,t.x,t.y,v,ac);
      if(v.team!==u.team){sc+=f.amt+(f.amt>=v.hp?40:0);hit++}else sc-=f.amt*1.5+(f.amt>=v.hp?60:0)}
     const selfHit=aoe(x,y).some(([a,b])=>a===t.x&&b===t.y);if(selfHit)sc-=forecast(u,t.x,t.y,u,ac).amt*1.5;
     if(hit)consider(sc-t.d*.3,t,ac,x,y)}}
   else for(const e of foes){if(!inRange(u,t.x,t.y,e.x,e.y,ac))continue;const f=forecast(u,t.x,t.y,e,ac);
-   consider(f.amt*f.hit/100+(f.amt>=e.hp?40:0)+(e.leader?10:0)+(e.esc||e.vip?14:0)-t.d*.3+(u.c==='arc'||u.c==='gun'?dist(t.x,t.y,e.x,e.y):0)+(SK[ac]&&SK[ac].cls?4:0),t,ac,e.x,e.y)}
+   consider(f.amt*f.hit/100+(f.amt>=e.hp?40:0)+(e.leader?10:0)+(e.esc||e.vip?14:0)-t.d*.3+(u.c==='arc'||u.c==='gun'?dist(t.x,t.y,e.x,e.y):0)+(SK[ac]&&SK[ac].cls?4:0)+(ac==='kuruma'?mates.filter(m=>m!==u&&!m.esc&&dist(m.x,m.y,e.x,e.y)===1).length*10:0),t,ac,e.x,e.y)}
  }
  if(best){if(best.t.x!==u.x||best.t.y!==u.y){await moveAlong(u,best.t.x,best.t.y,prev);u.moved=true}if(u.alive)await perform(u,best.ac,best.x,best.y);u.acted=true}
  else{
@@ -887,7 +908,7 @@ function setHL(){
   if(pend&&act==='fire')for(const[a,b]of aoe(pend[0],pend[1]))HL.set(key(a,b),'rgba(255,160,40,.6)')}
 }
 function validT(x,y){if(!inRange(cur,cur.x,cur.y,x,y,act))return false;const t=unitAt(x,y);
- if(act==='atk')return !!t&&t.team!==cur.team;if(SK[act]&&SK[act].m)return !!t&&t!==cur;if(act==='steal')return !!t&&t.team!==cur.team&&!!t.acc&&t.loot;if(act==='heal'||act==='teate')return !!t&&t.team===cur.team;return targetsOf('fire',x,y).length>0}
+ if(act==='atk')return !!t&&t.team!==cur.team;if(SK[act]&&SK[act].m)return !!t&&t!==cur;if(act==='steal')return !!t&&t.team!==cur.team&&!!t.acc&&t.loot;if(act==='heishu')return x===cur.x&&y===cur.y;if(act==='heal'||act==='teate')return !!t&&t.team===cur.team;return targetsOf('fire',x,y).length>0}
 const btn=(a,l,dis,cls)=>`<button data-a="${a}"${dis?' disabled':''}${cls?` class="${cls}"`:''}>${l}</button>`;
 function ui(){
  const c=$('#cmds'),u=cur,m=$('#msg');let h='',msg='';
@@ -906,7 +927,7 @@ function showInfo(){
  let ex='';
  if(phase==='target'&&pend&&act==='steal'){const t=unitAt(pend[0],pend[1]);if(t&&t.acc)ex=`<div class="fc">${t.name}の<strong>${ACC[t.acc].n}</strong>を盗む（防−${ACC[t.acc].d}・重さ−${ACC[t.acc].w}）</div>`}
  else if(phase==='target'&&pend){const t=targetsOf(act,pend[0],pend[1]);
-  ex='<div class="fc">'+t.map(v=>{const f=forecast(cur,cur.x,cur.y,v,act);const dr=act!=='atk'&&SK[act]&&SK[act].m&&v.team===cur.team&&v!==cur;if(dr)return `${v.name}：<strong>稽古</strong>　ダメージ ${Math.max(1,Math.round(f.amt*.5))}（倒れない）${SK[act].cls.includes(v.c)&&!v.sk.includes(act)?'　この技を覚えられる':''}`;return f.heal?`${v.name}：回復 <strong>${f.amt}</strong>`:`${v.name}：ダメージ <strong>${f.amt}</strong>　命中 ${f.hit}%${f.dn?'　'+f.dn:''}${v.team===cur.team?'（味方）':''}`}).join('<br>')+'</div>'}
+  ex='<div class="fc">'+t.map(v=>{const f=forecast(cur,cur.x,cur.y,v,act);const dr=act!=='atk'&&SK[act]&&SK[act].m&&v.team===cur.team&&v!==cur;if(dr)return `${v.name}：<strong>稽古</strong>　ダメージ ${Math.max(1,Math.round(f.amt*.5))}（倒れない）${SK[act].cls.includes(v.c)&&!v.sk.includes(act)?'　この技を覚えられる':''}`;return f.buff?`${v.name}：手番が早まる`:f.heal?`${v.name}：回復 <strong>${f.amt}</strong>`:`${v.name}：ダメージ <strong>${f.amt}</strong>　命中 ${f.hit}%${f.dn?'　'+f.dn:''}${v.team===cur.team?'（味方）':''}`}).join('<br>')+'</div>'}
  el.innerHTML=`${porH(u.name,'por',u.team)}<div class="nm"><b>${u.name}</b><span>${CL[u.c].n}　Lv${u.lv}${u.leader?'　指揮官':''}${u.esc?'　送り届ける者':''}</span></div>
  <div class="row"><span>HP</span><div class="bar"><b style="width:${u.hp/u.mhp*100}%;background:#c23a3a"></b></div><em>${u.hp}/${u.mhp}</em></div>
  <div class="row"><span>MP</span><div class="bar"><b style="width:${u.mmp?u.mp/u.mmp*100:0}%;background:#3a78c9"></b></div><em>${u.mp}/${u.mmp}</em></div>
