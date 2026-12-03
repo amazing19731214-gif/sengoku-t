@@ -177,6 +177,7 @@ const CL={
  nin:{n:'忍び',hp:34,mp:12,atk:19,def:6,mag:8,res:8,spd:11,mv:5,jp:3,r:[1,1],sk:[]},
  vil:{n:'村人',hp:50,mp:0,atk:5,def:8,mag:2,res:6,spd:8,mv:4,jp:2,r:[1,1],sk:[]},
  onmy:{n:'陰陽師',hp:32,mp:28,atk:13,def:5,mag:25,res:18,spd:10,mv:4,jp:2,r:[1,2],sk:['shikigami','hachijin','tonan','katatagae','kekkai']},
+ shiki:{n:'式神',hp:20,mp:0,atk:16,def:4,mag:8,res:10,spd:13,mv:5,jp:3,r:[1,1],sk:[]},
  oni:{n:'鬼武者',hp:56,mp:6,atk:27,def:13,mag:2,res:6,spd:7,mv:3,jp:1,r:[1,1],sk:[]},
  jut:{n:'忍術使い',hp:34,mp:14,atk:17,def:6,mag:18,res:14,spd:12,mv:4,jp:2,r:[1,1],sk:[]},
  ken:{n:'剣豪',hp:44,mp:8,atk:26,def:8,mag:5,res:10,spd:10,mv:4,jp:2,r:[1,1],sk:[]},
@@ -210,7 +211,7 @@ const SK={fire:{n:'火計',mp:12,r:[1,4]},heal:{n:'加持祈祷',mp:8,r:[0,3]},k
  teate:{n:'手当',mp:0,r:[0,1],ds:'自分か隣の味方の傷を手当てする'}};
 const ACC={kotate:{n:'小盾',d:3,w:5},hachigane:{n:'鉢金',d:1,w:1},kote:{n:'籠手',atk:2,w:3},jinbaori:{n:'陣羽織',res:4,w:2},meiba:{n:'名馬',mv:1,w:4},mamori:{n:'守り札',hp:8,w:0},waraji:{n:'早足の草鞋',jp:1,w:0},oosode:{n:'大袖',d:5,w:9}};
 const accDs=k=>{const a=ACC[k],p=[];if(a.d)p.push('防+'+a.d);if(a.atk)p.push('攻+'+a.atk);if(a.res)p.push('魔防+'+a.res);if(a.mv)p.push('移動+'+a.mv);if(a.jp)p.push('跳躍+'+a.jp);if(a.hp)p.push('HP+'+a.hp);p.push('重'+a.w);return p.join(' ')};
-const LOOK={sam:{b:'#5a3f33',h:'kabuto',c:'#2e2a28'},bus:{b:'#7a2a24',h:'kabuto',c:'#1f1c1b'},ash:{b:'#5a5048',h:'jingasa',c:'#2e2c2a'},arc:{b:'#6b5a40',h:'band'},gun:{b:'#54504a',h:'jingasa',c:'#3a3632'},onm:{b:'#ece6d4',h:'eboshi'},sou:{b:'#d8d0be',h:'hood',c:'#ece6d8'},nin:{b:'#2a2c33',h:'mask',c:'#24262c'},vil:{b:'#8a7350',h:'band'},nob:{b:'#4a3f35',h:'band'},ken:{b:'#3b4a5a',h:'band',c:'#2a3340'},oni:{b:'#6a2420',h:'kabuto',c:'#1c1a19'},onmy:{b:'#f2eee2',h:'eboshi',c:'#3a4a7a'},jut:{b:'#3a2f45',h:'mask',c:'#2b2433'}};
+const LOOK={sam:{b:'#5a3f33',h:'kabuto',c:'#2e2a28'},bus:{b:'#7a2a24',h:'kabuto',c:'#1f1c1b'},ash:{b:'#5a5048',h:'jingasa',c:'#2e2c2a'},arc:{b:'#6b5a40',h:'band'},gun:{b:'#54504a',h:'jingasa',c:'#3a3632'},onm:{b:'#ece6d4',h:'eboshi'},sou:{b:'#d8d0be',h:'hood',c:'#ece6d8'},nin:{b:'#2a2c33',h:'mask',c:'#24262c'},vil:{b:'#8a7350',h:'band'},nob:{b:'#4a3f35',h:'band'},ken:{b:'#3b4a5a',h:'band',c:'#2a3340'},oni:{b:'#6a2420',h:'kabuto',c:'#1c1a19'},onmy:{b:'#f2eee2',h:'eboshi',c:'#3a4a7a'},shiki:{b:'#f6f3ea',h:'mask',c:'#e8e2d0'},jut:{b:'#3a2f45',h:'mask',c:'#2b2433'}};
 const LOOKX={kenshin:{b:'#2a3550',h:'hood',c:'#f2efe6'},shingen:{b:'#8a1f1a',h:'kabuto',c:'#1f1c1b',mane:1}},MON=['毘','風'];
 const ld=src=>{const i=new Image();i.src=src;return i};
 const SPR={nin:{f:ld('assets/nin_f.png'),fa:0.546,hf:57.3,b:ld('assets/nin_b.png'),ba:0.442,hb:56.7},kenshin:{f:ld('assets/kenshin_f.png'),fa:0.351,hf:63.0,b:ld('assets/kenshin_b.png'),ba:0.644,hb:62.4},sam:{f:ld('assets/sam_f.png'),fa:0.576,hf:66.7,b:ld('assets/sam_b.png'),ba:0.42,hb:66.7},bus:{f:ld('assets/bus_f.png'),fa:0.647,hf:78.8,b:ld('assets/bus_b.png'),ba:0.362,hb:78.7},arc:{f:ld('assets/arc_f.png'),fa:0.629,hf:80.0,b:ld('assets/arc_b.png'),ba:0.339,hb:79.3},onm:{f:ld('assets/onm_f.png'),fa:0.479,hf:63.7,b:ld('assets/onm_b.png'),ba:0.441,hb:63.2},sou:{f:ld('assets/sou_f.png'),fa:0.567,hf:79.9,b:ld('assets/sou_b.png'),ba:0.419,hb:79.7},ash:{f:ld('assets/ash_f.png'),fa:0.652,hf:78.8,b:ld('assets/ash_b.png'),ba:0.344,hb:77.3}};
@@ -218,8 +219,8 @@ const SPR1={shingen:{f:ld('assets/t_shingen_f.png'),fa:0.483,hf:76.7,b:ld('asset
 const SPRM={yoshikiyo:{f:ld('assets/m_yoshikiyo_f.png'),fa:0.343,hf:76.4,b:ld('assets/m_yoshikiyo_b.png'),ba:0.622,hb:74.8},okinu:{f:ld('assets/m_okinu_f.png'),fa:0.509,hf:75.0,b:ld('assets/m_okinu_b.png'),ba:0.404,hb:73.9},kotaro:{f:ld('assets/m_kotaro_f.png'),fa:0.498,hf:69.9,b:ld('assets/m_kotaro_b.png'),ba:0.466,hb:68.1},ash:{f:ld('assets/m_ash_f.png'),fa:0.643,hf:81.6,b:ld('assets/m_ash_b.png'),ba:0.344,hb:79.7},arc:{f:ld('assets/m_arc_f.png'),fa:0.472,hf:80.8,b:ld('assets/m_arc_b.png'),ba:0.356,hb:76.7},nob:{f:ld('assets/m_nob_f.png'),fa:0.467,hf:77.8,b:ld('assets/m_nob_b.png'),ba:0.514,hb:77.1}};
 const PORT={'柿崎景家':'assets/p_kakizaki.jpg','上杉謙信':'assets/p_kenshin.jpg','春日山の僧兵':'assets/p_kasugayama.jpg','甘粕景持':'assets/p_amakasu.jpg','色部勝長':'assets/p_irobe.jpg','宇佐美定満':'assets/p_usami.jpg','軒猿':'assets/p_nokizaru.jpg','武田信玄':'assets/p_shingen.jpg','武田信繁':'assets/p_nobushige.jpg','飯富虎昌':'assets/p_obu.jpg','馬場信春':'assets/p_baba.jpg','山本勘助':'assets/p_kansuke.jpg','直江景綱':'assets/p_naoe.jpg','鬼小島弥太郎':'assets/p_yataro.jpg','加藤段蔵':'assets/p_danzo.jpg','上泉信綱':'assets/p_kamiizumi.jpg','山本寺愛恵':'assets/p_aikei.jpg','三ツ者':'assets/p_mitsumono.jpg','村上義清':'assets/p_yoshikiyo.jpg','おきぬ':'assets/p_okinu.jpg','小太郎':'assets/p_kotaro.jpg','武田晴信':'assets/p_shingen.jpg','長尾景虎':'assets/p_kenshin.jpg','村上の家臣':'assets/p_kashin.jpg','板垣信方':'assets/p_itagaki.jpg','横田高松':'assets/p_yokota.jpg','村上の老臣':'assets/p_rojin.jpg','甘利虎泰':'assets/p_amari.jpg','弥吉':'assets/p_yakichi.jpg','藤七':'assets/p_toshichi.jpg','弥吉の母':'assets/p_haha.jpg','源三':'assets/p_genzo.jpg','与平':'assets/p_yohei.jpg','伝令':'assets/p_denrei.jpg'};
 const ARM={light:{t:'軽装',n:'腹巻',w:2,d:0},mid:{t:'標準',n:'胴丸',w:8,d:4},heavy:{t:'重装',n:'当世具足',w:16,d:9}};
-const WPN={sam:['打刀',6],bus:['大薙刀',12],ash:['素槍',8],arc:['和弓',4],gun:['火縄銃',10],onm:['軍配',2],ken:['太刀',5],oni:['金棒',12],onmy:['呪符',1],jut:['苦無',2],sou:['薙刀',8],nin:['忍刀',3],vil:['素手',0],nob:['野太刀',5]};
-const DEFARM={sam:'mid',bus:'heavy',ash:'mid',arc:'light',gun:'light',onm:'light',sou:'light',nin:'light',vil:'light',nob:'light',ken:'light',oni:'mid',jut:'light',onmy:'light'};
+const WPN={sam:['打刀',6],bus:['大薙刀',12],ash:['素槍',8],arc:['和弓',4],gun:['火縄銃',10],onm:['軍配',2],ken:['太刀',5],oni:['金棒',12],onmy:['呪符',1],shiki:['紙の刃',0],jut:['苦無',2],sou:['薙刀',8],nin:['忍刀',3],vil:['素手',0],nob:['野太刀',5]};
+const DEFARM={sam:'mid',bus:'heavy',ash:'mid',arc:'light',gun:'light',onm:'light',sou:'light',nin:'light',vil:'light',nob:'light',ken:'light',oni:'mid',jut:'light',onmy:'light',shiki:'light'};
 const rdef=u=>{const a=u.acc?ACC[u.acc]:{};u.def=u.bdef+ARM[u.arm].d+(a.d||0)+(u.hpmD||0);if(u.batk!==undefined){u.atk=u.batk+(a.atk||0);u.res=u.bres+(a.res||0);u.mv=u.bmv+(a.mv||0);u.jp=u.bjp+(a.jp||0);const m=u.bmhp+(a.hp||0);if(u.mhp!==m){u.mhp=m;u.hp=Math.min(u.hp,m)}}};
 const wgt=u=>WPN[u.c][1]+ARM[u.arm].w+(u.acc?ACC[u.acc].w:0),wtCost=u=>100+wgt(u)*1.2,quick=u=>Math.round(u.spd*1000/wtCost(u));
 const JOBS=['sam','bus','ash','arc','gun','nin','onm','sou','ken','oni','jut'];
@@ -254,7 +255,7 @@ function proj(x,y,z){const[a,b]=rc(x,y);return[400+(a-b)*TW,96+(a+b)*TH-z*ZH]}
 function init(id){
  if(id)ST=STAGES[id];
  RW={sk:[],it:[]};gid++;over=false;fx=[];pops=[];HL=new Map();pend=null;inspect=null;clock=0;$('#over').classList.remove('on');
- loadMap(ST.map);TEAM[0]=ST.col[0];TEAM[1]=ST.col[1];MON[0]=ST.mon[0];MON[1]=ST.mon[1];
+ loadMap(ST.map);cv.style.filter=ST.night?'brightness(.72) saturate(.75) hue-rotate(-12deg)':'';TEAM[0]=ST.col[0];TEAM[1]=ST.col[1];MON[0]=ST.mon[0];MON[1]=ST.mon[1];
  rot=ST.rot!==undefined?ST.rot:(PT?2:0);DG=ST.win.goal?distField(ST.win.goal[0],ST.win.goal[1]):null;
  const usedAcc=new Set();
  U=ST.roster.map((o,i)=>{const c=jobOf(o),k=CL[c],e=o.t!==PT,bon=!!ST.bonus;
@@ -264,7 +265,7 @@ function init(id){
   if(e&&mode==='story'&&SV&&SV.diff==='easy'){u.hp=Math.round(u.hp*.85);u.atk=Math.round(u.atk*.85);u.mag=Math.round(u.mag*.85)}
   if(o.t===PT&&mode==='story'&&SV&&!o.esc){normSV(SV);const L=SV.lvs[o.n];if(L&&L.lv>u.lv){const n=L.lv-u.lv;u.lv=L.lv;u.hp+=4*n;u.atk+=2*n;u.def+=n;u.mag+=2*n}if(L)u.exp=L.lv>=u.lv?L.exp:0}
   u.lv0=u.lv;u.arm=DEFARM[c];u.bdef=u.def-ARM[DEFARM[c]].d;
-  if(o.sk2)u.sk.push(...o.sk2);for(const k of INNATE[o.n]||[])if(!u.sk.includes(k))u.sk.push(k);if(e&&SPJ.includes(o.c))for(const k of JOBSK[o.c])if(!u.sk.includes(k))u.sk.push(k);u.unlA=o.unlA;if(o.lvp){u.lv+=o.lvp;u.hp+=4*o.lvp;u.atk+=2*o.lvp;u.def+=o.lvp;u.mag+=2*o.lvp}u.duel=o.duel;u.unl=o.unl;if(e&&c==='onmy')u.sk=u.sk.filter(k=>k==='shikigami'||k==='kekkai');if(o.t===PT&&!o.esc)for(const k of JOBSK[c]||[])if(!u.sk.includes(k))u.sk.push(k);u.loot=!!o.loot;u.acc=o.acc||null;
+  if(o.sk2)u.sk.push(...o.sk2);for(const k of INNATE[o.n]||[])if(!u.sk.includes(k))u.sk.push(k);if(e&&SPJ.includes(o.c))for(const k of JOBSK[o.c])if(!u.sk.includes(k))u.sk.push(k);u.unlA=o.unlA;if(o.lvp){u.lv+=o.lvp;u.hp+=4*o.lvp;u.atk+=2*o.lvp;u.def+=o.lvp;u.mag+=2*o.lvp}u.duel=o.duel;u.unl=o.unl;u.boss=!!o.boss;if(e&&c==='onmy'&&!o.boss)u.sk=u.sk.filter(k=>k==='shikigami'||k==='kekkai');if(o.t===PT&&!o.esc)for(const k of JOBSK[c]||[])if(!u.sk.includes(k))u.sk.push(k);u.loot=!!o.loot;u.acc=o.acc||null;
   if(o.t===PT&&mode==='story'&&SV){normSV(SV);for(const k of SV.learn[o.n]||[])if(!u.sk.includes(k)&&SK[k]&&(SK[k].cls||[]).includes(c))u.sk.push(k);
    const id=SV.eq[o.n],it=SV.inv.find(v=>v.id===id);if(it&&!usedAcc.has(id)){u.acc=it.k;u.accId=id;usedAcc.add(id)}}
   if(u.sk.includes('tobi')){u.jp+=3;u.mv+=1}
@@ -385,6 +386,11 @@ const STAGES={
    ['武田の侍','sam',1,2,3,1,{set:'t',sk2:['ashibarai']}],['武田の槍足軽','ash',1,3,4,1,{set:'t',sk2:['kuzushi']}],['武田の槍足軽','ash',1,1,5,1,TT],['武田の弓足軽','arc',1,1,2,1,{set:'t',acc:'mamori',loot:1,sk2:['toseki']}],['武田の鉄砲足軽','gun',1,2,1,1,TT],['武田の侍','sam',1,4,6,1,{set:'t',sk2:['hangeki']}],['山本勘助','ken',1,1,3,1,{set:'t',ret:1,lvp:1,unl:'ken'}]]),
   win:{type:'leader'},cond:()=>'上野原の戦い（1557年・上杉編）　勝利：上野原の武田勢を全滅させる ／ 敗北：長尾景虎の討死',
   wt:()=>'武田勢が退いた。',lt:()=>'景虎、討死…'},
+ kiri_t:{id:'kiri_t',campaign:1,night:1,name:'霧の夜',year:'1561年',map:MAP_HB,col:['#b3263b','#3a78c9'],mon:['風','毘'],rot:0,
+  roster:RS([['武田信玄','bus',0,1,1,1,{ld:1,set:'t',look:'shingen',hpm:1.4}],['馬場信春','ash',0,2,1,1,TT],['飯富虎昌','ash',0,2,2,1,{set:'t',sk2:['hangeki']}],['弥吉','ash',0,1,2,2,{set:'t',ret:1}],['三ツ者','nin',0,3,1,1,{set:'t',sk2:['kagenui']}],['武田の鉄砲足軽','gun',0,0,2,2,TT],
+   ['山本寺愛恵','onmy',1,10,9,0,{set:'u',boss:1,ret:1,lvp:4,hpm:2}],['式神','shiki',1,9,8,0,{noflag:1}],['式神','shiki',1,11,8,0,{noflag:1}],['式神','shiki',1,8,9,0,{noflag:1}],['式神','shiki',1,10,7,0,{noflag:1}],['越後の侍','sam',1,11,10,0,{set:'u',sk2:['hangeki']}]]),
+  win:{type:'leader',target:['山本寺愛恵']},cond:()=>'霧の夜（1561年・武田編）　勝利：山本寺愛恵を退ける ／ 敗北：武田信玄の討死',
+  wt:()=>'霧が晴れた。陰陽師の姿は、もうない。',lt:()=>'卦のとおりになった…'},
  honjin_t:{id:'honjin_t',campaign:1,name:'八幡原　本陣',year:'1561年',map:MAP_HB,col:['#b3263b','#3a78c9'],mon:['風','毘'],rot:0,
   roster:RS([['武田信玄','bus',0,1,1,1,{ld:1,set:'t',look:'shingen',hpm:1.6}],['武田の旗本','sam',0,2,1,1,TT],['武田の旗本','sam',0,2,2,1,TT],['武田の槍足軽','ash',0,1,2,2,TT],['武田の鉄砲足軽','gun',0,0,2,2,TT],
    ['上杉謙信','sam',1,9,9,0,{set:'u',look:'kenshin'}],['甘粕景持','ash',1,8,8,0,TU],['色部勝長','arc',1,10,8,0,TU],['軒猿','nin',1,9,7,0,TU],['越後の槍足軽','ash',1,7,9,0,TU],['柿崎景家','bus',1,6,9,0,{set:'u',sk2:['tackle']}],['山本寺愛恵','onmy',1,8,9,0,{set:'u',ret:1}]]),
@@ -674,6 +680,21 @@ const SCENES={
   ['村上の家臣','長吉。源太'],
   ['村上義清','長吉。源太'],
   ['*','義清は、名を一つずつ繰り返した。']],
+ t8_pre:[['@','同じ日の夜','武田本陣','八幡原'],
+  ['*','夜半。退いたはずの上杉の陣から、季節外れの濃い霧が、ふたたび八幡原へ流れてきた。'],
+  ['三ツ者','御屋形様、霧の中に白い狩衣の男がひとり。……越後で「先生」と呼ばれる、あの陰陽師にございます'],
+  ['武田信玄','山本寺愛恵か。勘助の啄木鳥を見抜いたのも、今朝の霧も、あの男の仕業だと申すか'],
+  ['馬場信春','勘助殿は、今朝の戦で……'],
+  ['武田信玄','わかっておる'],
+  ['山本寺愛恵','武田の御屋形様。今宵は占いに参りました。……卦は「甲斐の虎、ここに眠る」と出ております'],
+  ['武田信玄','ならば、その卦を外してみせよう'],
+  ['弥吉','御屋形様、紙の……紙の人形が、立ち上がって……'],
+  ['*','山本寺愛恵は武田編の最後の敵です。式神を従え、八陣で動きを封じ、東南の風で味方を速めます。HPが半分を切ると本気を出し、倒れた式神を呼び戻します。'],
+  ['*','※山本寺愛恵はこのゲームの架空の人物で、この夜の戦いも創作です。山本勘助は第四次川中島で討死したと伝わります。'],
+  ['*','勝利条件：山本寺愛恵を退ける<br>敗北条件：武田信玄の討死']],
+ t8_post:[['山本寺愛恵','……お見事。卦が外れたのは、生まれて初めてにござる'],
+  ['*','霧が晴れると、男の姿はもうなかった。地面に、二つに裂けた札が一枚落ちていた。'],
+  ['武田信玄','占いに勝っても、戦に勝ったことにはならぬ。……勘助なら、そう言って笑ったろうな']],
  t_end:[['@','秋','弥吉の家','信濃国・葛尾の村'],
   ['*','戦が終わって、弥吉は村へ帰った。'],
   ['弥吉の母','おかえり'],
@@ -792,7 +813,7 @@ function normSV(v){v.job=v.job||{};v.jobOK=v.jobOK||{};v.unl=v.unl||[];v.lvs=v.l
 const loadSave=()=>{try{const s=JSON.parse(localStorage.getItem(SKEY));return s&&s.v===1?s:null}catch(_){return null}};
 const putSave=s=>{try{localStorage.setItem(SKEY,JSON.stringify(s))}catch(_){}};
 const COMMON=[['scene','s1pre'],['battle','uedahara'],['scene','s1post'],['scene','s2pre'],['battle','toishi'],['scene','s2post'],['scene','inter'],['route']];
-const ROUTE={takeda:[['scene','t_pre'],['battle','sorajiro'],['scene','t_post'],['scene','t2_pre'],['battle','hachiman_t'],['scene','t2_post'],['scene','t3_pre'],['battle','araijo_t'],['scene','t3_post'],['scene','t6_pre'],['battle','asahi_t'],['scene','t6_post'],['scene','t7_pre'],['battle','katsurayama_t'],['scene','t7_post'],['scene','t4_pre'],['battle','hachimanbara_t'],['scene','t4_post'],['scene','t5_pre'],['battle','honjin_t'],['scene','t5_post'],['scene','t_end'],['end']],uesugi:[['scene','u_pre'],['battle','echigo'],['scene','u_post'],['scene','u2_pre'],['battle','hachiman_u'],['scene','u2_post'],['scene','u3_pre'],['battle','araijo_u'],['scene','u3_post'],['scene','u6_pre'],['battle','saigawa_u'],['scene','u6_post'],['scene','u7_pre'],['battle','uenohara_u'],['scene','u7_post'],['scene','u4_pre'],['battle','hachimanbara_u'],['scene','u4_post'],['scene','u5_pre'],['battle','honjin_u'],['scene','u5_post'],['scene','u_end'],['end']]};
+const ROUTE={takeda:[['scene','t_pre'],['battle','sorajiro'],['scene','t_post'],['scene','t2_pre'],['battle','hachiman_t'],['scene','t2_post'],['scene','t3_pre'],['battle','araijo_t'],['scene','t3_post'],['scene','t6_pre'],['battle','asahi_t'],['scene','t6_post'],['scene','t7_pre'],['battle','katsurayama_t'],['scene','t7_post'],['scene','t4_pre'],['battle','hachimanbara_t'],['scene','t4_post'],['scene','t5_pre'],['battle','honjin_t'],['scene','t5_post'],['scene','t8_pre'],['battle','kiri_t'],['scene','t8_post'],['scene','t_end'],['end']],uesugi:[['scene','u_pre'],['battle','echigo'],['scene','u_post'],['scene','u2_pre'],['battle','hachiman_u'],['scene','u2_post'],['scene','u3_pre'],['battle','araijo_u'],['scene','u3_post'],['scene','u6_pre'],['battle','saigawa_u'],['scene','u6_post'],['scene','u7_pre'],['battle','uenohara_u'],['scene','u7_post'],['scene','u4_pre'],['battle','hachimanbara_u'],['scene','u4_post'],['scene','u5_pre'],['battle','honjin_u'],['scene','u5_post'],['scene','u_end'],['end']]};
 let SV=null,storyG=0,winCB=null,routeCB=null;
 async function story(){const my=++storyG;
  while(my===storyG){const st=(SV.route?ROUTE[SV.route]:COMMON)[SV.pos];
@@ -916,6 +937,9 @@ async function perform(u,ac,tx,ty){const drilled=[];
     if(t.hp<=0){if(t.acc&&t.loot&&t.team!==PT&&mode==='story')addLoot(t);t.alive=false;t.dead=performance.now();kills++;killed.push(t);setTimeout(()=>pop(t,t.ret?'退却':'討死',t.ret?'#ffd56a':'#ff8a8a'),350)}}
    else setTimeout(()=>pop(t,f.sh?'白刃取り！':'MISS',f.sh?'#ffe58a':'#b9c2d0'),150)}
   if(k)toast(`車懸り！ 新手${k}隊が続けて攻めかかった`)}
+ for(const v of U)if(v.boss&&v.alive&&!v.ph2&&v.hp<v.mhp*.5){v.ph2=1;await sleep(300);toast(`${v.name}「……少々、本気を出しまする」`);pop(v,'本気','#ff8ad8');v.mag+=6;v.bres+=4;rdef(v);v.wt=0;
+  for(const w of U.filter(w=>w.c==='shiki'&&!w.alive&&w.team===v.team)){let best=null;for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(WA[y][x]||unitAt(x,y))continue;const d=dist(x,y,v.x,v.y);if(d>=1&&d<=3&&(!best||d<best[2]))best=[x,y,d]}
+   if(!best)break;w.x=w.rx=best[0];w.y=w.ry=best[1];w.rz=H[w.y][w.x];w.alive=true;w.dead=0;w.hp=w.mhp;w.wt=0;w.bind=0;pop(w,'式神、蘇る','#c9b8ff');await sleep(150)}}
  if(mode==='story'&&SV)for(const v of U)if(v.unl&&!v.alive&&!v.unlT&&v.team!==PT&&!normSV(SV).unl.includes(v.unl)){v.unlT=1;toast(`${v.name}を退けた！ 勝てば兵種『${CL[v.unl].n}』が開く`)}
  if(phys&&u.alive)for(const t of tg){if(!u.alive)break;if(!t.alive||t===u||!t.sk.includes('hangeki')||dist(u.x,u.y,t.x,t.y)!==1)continue;
   const drill=t.team===u.team,f=forecast(t,t.x,t.y,u,'atk');f.amt=Math.max(1,Math.round(f.amt*.6*(drill?.5:1)));if(drill)f.hit=100;
