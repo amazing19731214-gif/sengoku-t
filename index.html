@@ -148,7 +148,7 @@ button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
 <section class="scr" id="sideScr" style="display:none"><h2 class="sh">陣営を選ぶ</h2><p class="sp">どちらの軍を率いて戦うか選んでください。</p>
 <div class="sides"><button class="side s0" data-side="0"><span class="mon">毘</span><img src="assets/p_kenshin.jpg" alt=""><span class="tx"><b>上杉軍</b><small>総大将　上杉謙信</small><em>勝利：武田信玄を討ち取る</em></span></button>
 <button class="side s1" data-side="1"><span class="mon">風</span><img src="assets/p_shingen.jpg" alt=""><span class="tx"><b>武田軍</b><small>総大将　武田信玄</small><em>勝利：上杉謙信を討ち取る</em></span></button></div></section>
-<section class="scr" id="prepScr" style="display:none"><h2 class="sh" id="prepH"></h2><p class="sp" id="prepCond" style="color:#f0d27a"></p><div class="rwi" id="prepRw"></div><div class="seg diff" id="diffSel"><button data-diff="normal">ふつう</button><button data-diff="easy">やさしい</button></div><p class="sp">武将ごとに兵種を変えられる（ジョブチェンジ）。物語では、レベルや攻・防・魔が条件に届くと新しい兵種が開く（一度開けばずっと選べる）。兵種ごとに最初から使える技がある（侍：足払い／鎧武者：兜割り／槍足軽：投石／弓足軽：遠矢／忍び：影縫い・盗む／軍師：火計／僧兵：加持祈祷／剣豪：真剣白刃取り／盾武者：かばう・挑発・竹束）。盾武者（防11以上）は隣の味方の代わりに攻撃を受ける守りの要。特別な兵種は物語で開く：剣豪（上泉信綱・山本勘助を退ける）、鬼武者（鬼小島弥太郎を退けるか、味方の弥太郎に教わる）、忍術使い（加藤段蔵を退ける）。正面からの刀や槍を受け止めるので、剣豪には横か後ろから攻めること。受けて覚えた技は、使える兵種のときだけ使える。侍・槍足軽・弓足軽・忍びは、一つの合戦で矢や石を2回受けて生き残ると『矢掴み』を覚え、敵に投げ返されると『投げ返し』を覚える。重い兵種ほど手番が遅い。</p><div class="prep" id="prep"></div>
+<section class="scr" id="prepScr" style="display:none"><h2 class="sh" id="prepH"></h2><p class="sp" id="prepCond" style="color:#f0d27a"></p><div class="rwi" id="prepRw"></div><div class="seg diff" id="diffSel"><button data-diff="normal">ふつう</button><button data-diff="easy">やさしい</button></div><p class="sp">武将ごとに兵種を変えられる（ジョブチェンジ）。物語では、レベルや攻・防・魔が条件に届くと新しい兵種が開く（一度開けばずっと選べる）。兵種ごとに最初から使える技がある（侍：足払い／鎧武者：兜割り／槍足軽：投石／弓足軽：遠矢／忍び：影縫い・盗む／軍師：火計／僧兵：加持祈祷／剣豪：真剣白刃取り／盾武者：かばう・挑発・竹束）。盾武者（防11以上）は隣の味方の代わりに攻撃を受ける守りの要。特別な兵種は物語で開く：剣豪（上泉信綱・山本勘助を退ける）、鬼武者（鬼小島弥太郎を退けるか、味方の弥太郎に教わる）、忍術使い（加藤段蔵を退ける）。正面からの刀や槍を受け止めるので、剣豪には横か後ろから攻めること。受けて覚えた技は、使える兵種のときだけ使える。忍び・忍術使いは、空蝉や見切りで攻撃をかわされると、その技を目で盗んで覚える。侍・槍足軽・弓足軽・忍びは、一つの合戦で矢や石を2回受けて生き残ると『矢掴み』を覚え、敵に投げ返されると『投げ返し』を覚える。重い兵種ほど手番が遅い。</p><div class="prep" id="prep"></div>
 <div class="pfoot"><button id="back">陣営を選び直す</button><button class="sortie" id="go">出陣</button></div></section>
 <div class="wrap" id="battle" style="display:none">
 <header><h1>戦国タクティクス</h1><span class="sub" id="cond"></span><span class="turn" id="turn"></span></header>
@@ -212,6 +212,8 @@ const SK={fire:{n:'火計',mp:12,r:[1,4]},heal:{n:'加持祈祷',mp:8,r:[0,3]},k
  kabau:{n:'かばう',passive:1,ds:'隣の味方が狙われると、代わりに前へ出て攻撃を受ける（術は除く）'},
  chohatsu:{n:'挑発',mp:3,r:[1,3],ds:'敵1人を挑発し、次の手番は自分しか狙えなくする'},
  takeba:{n:'竹束',passive:1,ds:'弓・鉄砲・投石などの飛び道具の痛手を半分にする'},
+ utsusemi:{n:'空蝉',passive:1,cls:['nin','jut'],ds:'弓・鉄砲・投石などの飛び道具を80%でかわす（身代わりの丸太を残す）'},
+ mikiri:{n:'見切り',passive:1,cls:['nin','jut'],ds:'正面からの刀や槍を70%でかわす（側面・背後・術はかわせない）'},
  heishu:{n:'兵種組み',mp:6,r:[0,0],ds:'周り2マスの味方の手番を早める（村上義清の技）'},
  kuruma:{n:'車懸り',mp:8,r:[1,1],m:1,ds:'斬りかかると、敵の隣にいる味方が次々と新手で攻めかかる（各0.6倍）'},
  teate:{n:'手当',mp:0,r:[0,1],ds:'自分か隣の味方の傷を手当てする'}};
@@ -287,7 +289,7 @@ function prep(){phase='prep';cur=null;show('prepScr');
 const es=U.filter(u=>u.team===PT&&u.esc),story=mode==='story'&&SV;if(story){normSV(SV);let ch=0;for(const u of U)if(u.team===PT&&u.job)for(const k of JOBS)if(k!==u.c0&&meets(u,k)){const a=SV.jobOK[u.name]||(SV.jobOK[u.name]=[]);if(!a.includes(k)){a.push(k);ch=1}}if(ch)putSave(SV)}
  {const en=U.filter(u=>u.team!==PT);let h='';
   if(story){const CN={sam:'侍',bus:'鎧武者',ash:'槍足軽',arc:'弓足軽',gun:'鉄砲足軽',nin:'忍び',ken:'剣豪',tate:'盾武者',oni:'鬼武者',jut:'忍術使い'};
-   const ks=[];for(const e of en)for(const k of e.sk)if(SK[k].cls)ks.push(k==='yatsukami'?`${SK[k].n}（${SK[k].ds}。${SK[k].how}。「${e.name}」が使ってくる）`:k==='nagekaeshi'?`${SK[k].n}（${SK[k].ds}。「${e.name}」に投げ返されて生き残る：${SK[k].cls.map(c=>CN[c]).join('・')}）`:`${SK[k].n}（${SK[k].ds}。「${e.name}」の技を、${SK[k].cls.map(c=>CN[c]).join('・')}が受けて生き残る）`);
+   const ks=[];for(const e of en)for(const k of e.sk)if(SK[k].cls)ks.push(k==='yatsukami'?`${SK[k].n}（${SK[k].ds}。${SK[k].how}。「${e.name}」が使ってくる）`:(k==='utsusemi'||k==='mikiri')?`${SK[k].n}（${SK[k].ds}。「${e.name}」に攻撃をかわされる：${SK[k].cls.map(c=>CN[c]).join('・')}）`:k==='nagekaeshi'?`${SK[k].n}（${SK[k].ds}。「${e.name}」に投げ返されて生き残る：${SK[k].cls.map(c=>CN[c]).join('・')}）`:`${SK[k].n}（${SK[k].ds}。「${e.name}」の技を、${SK[k].cls.map(c=>CN[c]).join('・')}が受けて生き残る）`);
    if(ks.length)h+=`<div><b>この合戦で覚えられる技</b>　${ks.join('<br>')}</div>`;
    const ls=en.filter(u=>u.loot&&u.acc).map(u=>`${ACC[u.acc].n}（${accDs(u.acc)}。「${u.name}」を倒す、または忍びの「盗む」）${SV.got.includes(ST.id+':'+u.id+':'+u.acc)?'　入手済み':''}`);
    if(ls.length)h+=`<div><b>入手できる装備</b>　${ls.join('<br>')}</div>`}
@@ -347,23 +349,23 @@ const STAGES={
   col:['#3d7a52','#b3263b'],mon:['村','風'],rot:0,
   roster:RS([['村上義清','sam',0,6,6,2,{ld:1,set:'u',look:'yoshikiyo'}],['宇佐美定満','onm',0,3,3,2,{set:'u'}],['山本寺愛恵','onmy',0,3,2,2,{set:'u'}],['軒猿','nin',0,7,6,1,{set:'u'}],['村上の家臣','ash',0,7,7,2],['藤七','arc',0,5,5,2,{ret:1}],
    ['おきぬ','vil',0,4,4,3,{esc:1,look:'okinu'}],['小太郎','vil',0,5,4,3,{esc:1,small:1,look:'kotaro'}],['村上の老臣','vil',0,4,3,3,{esc:1}],
-   ['追手の将','sam',1,11,11,0,{set:'t',ld:1,acc:'kote',loot:1,sk2:['hangeki']}],['武田の槍足軽','ash',1,10,10,0,TT],['武田の弓足軽','arc',1,11,9,0,TT],['三ツ者','nin',1,10,11,0,{set:'t',sk2:['kagenui','yatsukami']}]]),
+   ['追手の将','sam',1,11,11,0,{set:'t',ld:1,acc:'kote',loot:1,sk2:['hangeki']}],['武田の槍足軽','ash',1,10,10,0,TT],['武田の弓足軽','arc',1,11,9,0,TT],['三ツ者','nin',1,10,11,0,{set:'t',sk2:['kagenui','yatsukami','mikiri']}]]),
   win:{type:'escort',goal:[0,0],label:'越後へ'},cond:()=>'越後への道（1553年）　勝利：おきぬ・小太郎・村上の老臣を越後への出口へ ／ 敗北：送り届ける者が倒れる・村上義清の討死',
   wt:()=>'一行は国境の峠を越えた。',lt:()=>'山道で力尽きた…'},
  hachiman_t:{id:'hachiman_t',campaign:1,name:'八幡の戦い',year:'1553年',map:MAP_KZ,col:['#b3263b','#3a78c9'],mon:['風','毘'],rot:0,
   roster:RS([['武田信繁','sam',0,3,2,1,TTL],['飯富虎昌','ash',0,4,3,1,TT],['馬場信春','ash',0,2,3,2,TT],['武田の弓足軽','arc',0,1,3,1,TT],['山本勘助','onm',0,2,1,1,TT],['三ツ者','nin',0,4,2,1,TT],
-   ['村上義清','sam',1,10,10,0,{ld:1,set:'u',look:'yoshikiyo'}],['宇佐美定満','onm',1,11,11,0,{set:'u',acc:'jinbaori',loot:1}],['甘粕景持','ash',1,9,10,0,{set:'u',sk2:['hangeki']}],['色部勝長','arc',1,10,5,0,{set:'u',sk2:['toya']}],['軒猿','nin',1,9,4,3,{set:'u',sk2:['kagenui','yatsukami','nagekaeshi']}],['越後の槍足軽','ash',1,10,6,0,{set:'u',sk2:['toseki']}],['山本寺愛恵','onmy',1,11,9,0,{set:'u',ret:1}]]),
+   ['村上義清','sam',1,10,10,0,{ld:1,set:'u',look:'yoshikiyo'}],['宇佐美定満','onm',1,11,11,0,{set:'u',acc:'jinbaori',loot:1}],['甘粕景持','ash',1,9,10,0,{set:'u',sk2:['hangeki']}],['色部勝長','arc',1,10,5,0,{set:'u',sk2:['toya']}],['軒猿','nin',1,9,4,3,{set:'u',sk2:['kagenui','yatsukami','nagekaeshi','utsusemi']}],['越後の槍足軽','ash',1,10,6,0,{set:'u',sk2:['toseki']}],['山本寺愛恵','onmy',1,11,9,0,{set:'u',ret:1}]]),
   win:{type:'reach',who:'武田信繁',goal:[11,0],label:'甲斐へ'},cond:()=>'八幡の戦い（1553年・武田編）　勝利：武田信繁を右上の出口（甲斐へ）まで退かせる ／ 敗北：武田信繁の討死',
   wt:()=>'信繁は兵をまとめ、尾根の向こうへ退いた。',lt:()=>'信繁、討死…'},
  hachiman_u:{id:'hachiman_u',campaign:1,name:'八幡の戦い',year:'1553年',map:MAP_KZ,col:['#3a78c9','#b3263b'],mon:['毘','風'],rot:0,
   roster:RS([['村上義清','sam',0,10,10,3,{ld:1,set:'u',look:'yoshikiyo'}],['宇佐美定満','onm',0,11,11,0,TU],['山本寺愛恵','onmy',0,11,9,0,TU],['甘粕景持','ash',0,9,10,3,TU],['色部勝長','arc',0,11,10,0,TU],['軒猿','nin',0,10,11,0,TU],['越後の槍足軽','ash',0,8,10,3,TU],
-   ['武田信繁','sam',1,3,2,2,TTL],['飯富虎昌','ash',1,4,4,2,{set:'t',sk2:['hangeki']}],['馬場信春','ash',1,6,5,2,TT],['武田の弓足軽','arc',1,2,3,2,{set:'t',sk2:['toya']}],['山本勘助','onm',1,1,2,2,{set:'t',acc:'jinbaori',loot:1}],['三ツ者','nin',1,6,7,1,{set:'t',sk2:['kagenui','yatsukami','nagekaeshi']}]]),
+   ['武田信繁','sam',1,3,2,2,TTL],['飯富虎昌','ash',1,4,4,2,{set:'t',sk2:['hangeki']}],['馬場信春','ash',1,6,5,2,TT],['武田の弓足軽','arc',1,2,3,2,{set:'t',sk2:['toya']}],['山本勘助','onm',1,1,2,2,{set:'t',acc:'jinbaori',loot:1}],['三ツ者','nin',1,6,7,1,{set:'t',sk2:['kagenui','yatsukami','nagekaeshi','utsusemi']}]]),
   win:{type:'reach',who:'村上義清',goal:[3,3],label:'城門'},cond:()=>'八幡の戦い（1553年・上杉編）　勝利：村上義清を葛尾城の城門まで進める ／ 敗北：村上義清の討死',
   wt:()=>'義清が、葛尾城の門の前に立った。',lt:()=>'義清、討死…'},
 
  araijo_t:{id:'araijo_t',campaign:1,name:'荒砥城の守り',year:'1553年',map:MAP_TOI,col:['#b3263b','#3a78c9'],mon:['風','毘'],rot:0,
   roster:RS([['武田信繁','sam',0,2,3,2,TTL],['飯富虎昌','ash',0,2,5,2,TT],['弥吉','ash',0,1,4,2,{set:'t',ret:1}],['源三','ash',0,3,4,2,{set:'t',ret:1}],['武田の弓足軽','arc',0,0,4,2,TT],['武田の鉄砲足軽','gun',0,4,4,2,TT],
-   ['長尾景虎','sam',1,9,10,0,{set:'u',look:'kenshin'}],['村上義清','sam',1,8,9,0,{set:'u',look:'yoshikiyo',acc:'oosode',loot:1}],['藤七','arc',1,10,11,0,{sk2:['toya']}],['越後の槍足軽','ash',1,10,9,0,{set:'u',sk2:['yaribusuma']}],['越後の槍足軽','ash',1,7,10,0,TU],['加藤段蔵','jut',1,11,8,0,{set:'u',ret:1,lvp:2,duel:1,unl:'jut'}]]),
+   ['長尾景虎','sam',1,9,10,0,{set:'u',look:'kenshin'}],['村上義清','sam',1,8,9,0,{set:'u',look:'yoshikiyo',acc:'oosode',loot:1}],['藤七','arc',1,10,11,0,{sk2:['toya']}],['越後の槍足軽','ash',1,10,9,0,{set:'u',sk2:['yaribusuma']}],['越後の槍足軽','ash',1,7,10,0,TU],['加藤段蔵','jut',1,11,8,0,{set:'u',ret:1,lvp:2,duel:1,unl:'jut',sk2:['utsusemi','mikiri']}]]),
   win:{type:'hold',turns:6,goal:[2,5],label:'城門'},cond:()=>'荒砥城の守り（1553年・武田編）　勝利：6ターン目の終わりまで城門を守り切る ／ 敗北：敵が城門に入る・武田信繁の討死',
   wt:()=>'城門を守り抜いた。',lt:()=>'城門を破られた…'},
  araijo_u:{id:'araijo_u',campaign:1,name:'荒砥城攻め',year:'1553年',map:MAP_TOI,col:['#3a78c9','#b3263b'],mon:['毘','風'],rot:0,
@@ -379,7 +381,7 @@ const STAGES={
   wt:()=>'荷駄が旭山城に入った。',lt:()=>'荷駄を守り切れなかった…'},
  saigawa_u:{id:'saigawa_u',campaign:1,name:'犀川の対陣',year:'1555年',map:MAP_UED,col:['#3a78c9','#b3263b'],mon:['毘','風'],rot:0,
   roster:RS([['村上義清','sam',0,6,10,0,{ld:1,set:'u',look:'yoshikiyo'}],['甘粕景持','ash',0,6,6,0,TU],['藤七','arc',0,5,8,0,{ret:1}],['色部勝長','arc',0,7,8,0,TU],['軒猿','nin',0,9,7,0,TU],['越後の槍足軽','ash',0,2,7,0,TU],['鬼小島弥太郎','oni',0,8,8,0,{set:'u',unlA:'oni'}],['山本寺愛恵','onmy',0,7,9,0,TU],
-   ['加藤段蔵','jut',1,9,2,2,{set:'t',ret:1,lvp:2,duel:1,unl:'jut'}],['馬場信春','ash',1,6,2,2,{set:'t',sk2:['yaribusuma']}],['飯富虎昌','ash',1,5,2,2,{set:'t',acc:'meiba',loot:1}],['武田の槍足軽','ash',1,2,2,2,{set:'t',sk2:['hangeki']}],['武田の弓足軽','arc',1,7,1,2,{set:'t',sk2:['toya']}],['武田の鉄砲足軽','gun',1,4,1,2,TT]]),
+   ['加藤段蔵','jut',1,9,2,2,{set:'t',ret:1,lvp:2,duel:1,unl:'jut',sk2:['utsusemi','mikiri']}],['馬場信春','ash',1,6,2,2,{set:'t',sk2:['yaribusuma']}],['飯富虎昌','ash',1,5,2,2,{set:'t',acc:'meiba',loot:1}],['武田の槍足軽','ash',1,2,2,2,{set:'t',sk2:['hangeki']}],['武田の弓足軽','arc',1,7,1,2,{set:'t',sk2:['toya']}],['武田の鉄砲足軽','gun',1,4,1,2,TT]]),
   win:{type:'hold',turns:7,goal:[6,5],label:'浅瀬'},cond:()=>'犀川の対陣（1555年・上杉編）　勝利：7ターン目の終わりまで中央の浅瀬を守る ／ 敗北：敵が中央の浅瀬に入る・村上義清の討死',
   wt:()=>'浅瀬を守り抜いた。',lt:()=>'浅瀬を渡られた…'},
  katsurayama_t:{id:'katsurayama_t',campaign:1,name:'葛山城攻め',year:'1557年',map:MAP_KZ,col:['#b3263b','#3a78c9'],mon:['風','毘'],rot:0,
@@ -410,7 +412,7 @@ const STAGES={
  hachimanbara_t:{id:'hachimanbara_t',campaign:1,name:'八幡原の戦い',year:'1561年',map:MAP_HB,col:['#b3263b','#3a78c9'],mon:['風','毘'],rot:0,
   roster:RS([['武田信繁','sam',0,6,6,3,{set:'t',ld:1,hpm:1.5}],['武田の侍','sam',0,7,5,1,TT],['武田の槍足軽','ash',0,6,7,2,TT],
    ['弥吉','vil',0,4,5,0,{esc:1,set:'t',look:'ash',hpr:.6}],['源三','vil',0,5,4,0,{esc:1,set:'t',look:'ash',hpr:.5}],['与平','vil',0,4,4,0,{esc:1,set:'t',look:'ash',hpr:.5}],
-   ['村上義清','sam',1,10,10,0,{set:'u',look:'yoshikiyo',sk2:['kabuto']}],['藤七','arc',1,11,11,0],['越後の槍足軽','ash',1,11,10,0,TU],['越後の槍足軽','ash',1,9,11,0,{set:'u',sk2:['hangeki']}],['軒猿','nin',1,11,9,0,{set:'u',acc:'hachigane',loot:1,sk2:['yatsukami','nagekaeshi']}]]),
+   ['村上義清','sam',1,10,10,0,{set:'u',look:'yoshikiyo',sk2:['kabuto']}],['藤七','arc',1,11,11,0],['越後の槍足軽','ash',1,11,10,0,TU],['越後の槍足軽','ash',1,9,11,0,{set:'u',sk2:['hangeki']}],['軒猿','nin',1,11,9,0,{set:'u',acc:'hachigane',loot:1,sk2:['yatsukami','nagekaeshi','mikiri']}]]),
   win:{type:'escort',goal:[0,0],label:'本陣へ'},cond:()=>'八幡原の戦い（1561年・武田編）　勝利：負傷兵（弥吉・源三・与平）を全員、本陣へ撤退させる ／ 敗北：負傷兵が倒れる・武田信繁が倒れる',
   wt:()=>'最後の負傷兵が、本陣への道を抜けた。',lt:()=>'負傷兵を逃がし切れなかった…'},
  hachimanbara_u:{id:'hachimanbara_u',campaign:1,name:'八幡原の戦い',year:'1561年',map:MAP_HB,col:['#3a78c9','#b3263b'],mon:['毘','風'],rot:0,
@@ -904,7 +906,10 @@ async function perform(u,ac,tx,ty){const drilled=[];
  let kills=0;const killed=[];
  const shot=phys&&((ac==='atk'&&u.c==='arc')||ac==='toya'||ac==='toseki'),stone=ac==='toseki',caught=[];
  for(let t of tg){if(phys&&t.team!==u.team&&t.alive&&!t.sk.includes('kabau')){const g=alive().find(g=>g.team===t.team&&g!==t&&g!==u&&g.sk.includes('kabau')&&!g.bind&&dist(g.x,g.y,t.x,t.y)===1&&!tg.includes(g));if(g){pop(g,'かばう','#9fd8ff');pop(t,'守られた','#9fd8ff');t=g}}
-  const f=forecast(u,u.x,u.y,t,ac),drill=ac!=='atk'&&!!(SK[ac]&&SK[ac].m)&&t.team===u.team&&t!==u;if(f.sh){pop(t,'白刃取り！','#ffe58a');t.f=faceTo(t.x,t.y,u.x,u.y);continue}if(drill){f.amt=Math.max(1,Math.round(f.amt*.5));f.hit=100}
+  const f=forecast(u,u.x,u.y,t,ac),drill=ac!=='atk'&&!!(SK[ac]&&SK[ac].m)&&t.team===u.team&&t!==u;if(f.sh){pop(t,'白刃取り！','#ffe58a');t.f=faceTo(t.x,t.y,u.x,u.y);continue}
+  if(phys&&t!==u&&t.alive&&!t.bind){const far=shot||(ac==='atk'&&u.c==='gun'),k=far&&t.sk.includes('utsusemi')?'utsusemi':(!far&&f.dn==='正面'&&t.sk.includes('mikiri')?'mikiri':null);
+   if(k&&Math.random()*100<(k==='utsusemi'?80:70)){pop(t,k==='utsusemi'?'空蝉！':'見切り！','#c9f0ff');if(mode==='story'&&u.team===PT&&u.alive&&SK[k].cls.includes(u.c)&&!u.sk.includes(k)&&!RW.sk.some(v=>v[0]===u.name&&v[1]===k)){RW.sk.push([u.name,k]);toast(`${u.name}は${t.name}の動きを目で盗んだ——『${SK[k].n}』のコツをつかんだ`)}continue}}
+  if(drill){f.amt=Math.max(1,Math.round(f.amt*.5));f.hit=100}
   if(shot&&t!==u&&t.alive&&t.sk.includes('yatsukami')&&t.c!=='vil'&&Math.random()<.35){pop(t,(stone?'石':'矢')+'を掴んだ！','#ffe58a');if(t.sk.includes('nagekaeshi'))caught.push(t);continue}
   if(f.buff){t.wt=Math.max(0,t.wt-45);pop(t,'手番が早まる','#9fd8ff');continue}
   if(f.ward){t.ward=1;pop(t,'方違え','#c9b8ff');continue}
