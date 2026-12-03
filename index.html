@@ -156,7 +156,7 @@ button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
 <section class="scr" id="sideScr" style="display:none"><h2 class="sh">陣営を選ぶ</h2><p class="sp">どちらの軍を率いて戦うか選んでください。</p>
 <div class="sides"><button class="side s0" data-side="0"><span class="mon">毘</span><img src="assets/p_kenshin.jpg" alt=""><span class="tx"><b>上杉軍</b><small>総大将　上杉謙信</small><em>勝利：武田信玄を討ち取る</em></span></button>
 <button class="side s1" data-side="1"><span class="mon">風</span><img src="assets/p_shingen.jpg" alt=""><span class="tx"><b>武田軍</b><small>総大将　武田信玄</small><em>勝利：上杉謙信を討ち取る</em></span></button></div></section>
-<section class="scr" id="prepScr" style="display:none"><h2 class="sh" id="prepH"></h2><p class="sp" id="prepCond" style="color:#f0d27a"></p><div class="rwi" id="prepRw"></div><div class="seg diff" id="diffSel"><button data-diff="normal">ふつう</button><button data-diff="easy">やさしい</button></div><p class="sp">武将ごとに兵種を変えられる（ジョブチェンジ）。覚えた技は、使える兵種のときだけ使える。<button class="gbtn" data-guide>兵種と技の説明を見る</button></p><div class="prep" id="prep"></div>
+<section class="scr" id="prepScr" style="display:none"><h2 class="sh" id="prepH"></h2><p class="sp" id="prepCond" style="color:#f0d27a"></p><div class="rwi" id="prepRw"></div><div class="seg diff" id="diffSel"><button data-diff="normal">ふつう</button><button data-diff="easy">やさしい</button></div><p class="sp">武将ごとに兵種を変えられる（ジョブチェンジ）。覚えた技は、使える兵種のときだけ使える。物語では、討死した武将は勝っても二度と戻らない（このあと話に出てくる者と村上義清は「退却」で済む）。<button class="gbtn" data-guide>兵種と技の説明を見る</button></p><div class="prep" id="prep"></div>
 <div class="pfoot"><button id="back">陣営を選び直す</button><button class="sortie" id="go">出陣</button></div></section>
 <div class="wrap" id="battle" style="display:none">
 <header><h1>戦国タクティクス</h1><span class="sub" id="cond"></span><span class="turn" id="turn"></span></header>
@@ -275,8 +275,9 @@ function init(id){$('#fin').style.display='none';
  loadMap(ST.map);cv.style.filter=ST.night?'brightness(.72) saturate(.75) hue-rotate(-12deg)':'';TEAM[0]=ST.col[0];TEAM[1]=ST.col[1];MON[0]=ST.mon[0];MON[1]=ST.mon[1];
  rot=ST.rot!==undefined?ST.rot:(PT?2:0);DG=ST.win.goal?distField(ST.win.goal[0],ST.win.goal[1]):null;
  const usedAcc=new Set();
- U=ST.roster.map((o,i)=>{const c=jobOf(o),k=CL[c],e=o.t!==PT,bon=!!ST.bonus;
-  const u={id:i,name:o.n,c,c0:o.c,job:canJob(o),team:o.t,x:o.x,y:o.y,f:o.f,look:c!==o.c&&CL[o.look]?undefined:o.look,set:o.set,esc:!!o.esc,small:!!o.small,noflag:!!(o.noflag||o.esc),vip:ST.win.who===o.n,leader:!!o.ld,alive:true,lv:2,exp:0,...JSON.parse(JSON.stringify(k))};
+ const story0=mode==='story'&&SV,FS=story0?futureSpeakers():new Set();
+ U=ST.roster.map((o,i)=>[o,i]).filter(([o])=>!(story0&&o.t===PT&&!o.esc&&normSV(SV).dead.includes(o.n))).map(([o,ri],i)=>{const c=jobOf(o),k=CL[c],e=o.t!==PT,bon=!!ST.bonus;
+  const u={id:i,rid:ri,name:o.n,c,c0:o.c,job:canJob(o),team:o.t,x:o.x,y:o.y,f:o.f,look:c!==o.c&&CL[o.look]?undefined:o.look,set:o.set,esc:!!o.esc,small:!!o.small,noflag:!!(o.noflag||o.esc),vip:ST.win.who===o.n,leader:!!o.ld,alive:true,lv:2,exp:0,...JSON.parse(JSON.stringify(k))};
   if(o.ld){u.hp+=e&&bon?24:8;u.atk+=e&&bon?4:2;u.def+=e&&bon?2:1}
   if(e){const named=!/の|野伏り|村人/.test(o.n);u.lv+=(o.ld||named?1:0)+(bon?(o.ld?2:1):0);if(named&&!o.ld){u.hp+=4;u.atk+=1}}
   if(e&&mode==='story'&&SV&&SV.diff==='easy'){u.hp=Math.round(u.hp*.85);u.atk=Math.round(u.atk*.85);u.mag=Math.round(u.mag*.85)}
@@ -286,7 +287,7 @@ function init(id){$('#fin').style.display='none';
   if(o.t===PT&&mode==='story'&&SV){normSV(SV);for(const k of SV.learn[o.n]||[])if(!u.sk.includes(k)&&SK[k]&&(SK[k].cls||[]).includes(c))u.sk.push(k);
    const id=SV.eq[o.n],it=SV.inv.find(v=>v.id===id);if(it&&!usedAcc.has(id)){u.acc=it.k;u.accId=id;usedAcc.add(id)}}
   if(u.sk.includes('tobi')){u.jp+=3;u.mv+=1}
-  if(o.hpm){u.hp=Math.round(u.hp*o.hpm);u.hpmD=4}rdef(u);u.mhp=u.hp;u.mmp=u.mp;u.batk=u.atk;u.bres=u.res;u.bmv=u.mv;u.bjp=u.jp;u.bmhp=u.mhp;rdef(u);u.hp=u.mhp;if(o.hpr)u.hp=Math.round(u.mhp*o.hpr);u.ret=!!o.ret;u.wt=0;u.rx=o.x;u.ry=o.y;u.rz=H[o.y][o.x];u.ox=0;u.oy=0;return u});
+  if(o.hpm){u.hp=Math.round(u.hp*o.hpm);u.hpmD=4}rdef(u);u.mhp=u.hp;u.mmp=u.mp;u.batk=u.atk;u.bres=u.res;u.bmv=u.mv;u.bjp=u.jp;u.bmhp=u.mhp;rdef(u);u.hp=u.mhp;if(o.hpr)u.hp=Math.round(u.mhp*o.hpr);u.ret=!!o.ret;if(story0&&o.t===PT&&!o.esc&&!o.ld&&!o.ret&&!generic(o.n)){if(PROT.includes(o.n)||FS.has(o.n))u.ret=true;else u.perm=true}u.wt=0;u.rx=o.x;u.ry=o.y;u.rz=H[o.y][o.x];u.ox=0;u.oy=0;return u});
  prep();
 }
 const show=id=>{for(const k of ['sideScr','prepScr','battle','routeScr'])$('#'+k).style.display=k===id?'':'none';window.scrollTo(0,0)};
@@ -300,14 +301,14 @@ const es=U.filter(u=>u.team===PT&&u.esc),story=mode==='story'&&SV;if(story){norm
   if(story){const CN={sam:'侍',bus:'鎧武者',ash:'槍足軽',arc:'弓足軽',gun:'鉄砲足軽',nin:'忍び',ken:'剣豪',tate:'盾武者',oni:'鬼武者',jut:'忍術使い'};
    const ks=[];for(const e of en)for(const k of e.sk)if(SK[k].cls)ks.push(k==='yatsukami'?`${SK[k].n}（${SK[k].ds}。${SK[k].how}。「${e.name}」が使ってくる）`:(k==='utsusemi'||k==='mikiri')?`${SK[k].n}（${SK[k].ds}。「${e.name}」に攻撃をかわされる：${SK[k].cls.map(c=>CN[c]).join('・')}）`:k==='nagekaeshi'?`${SK[k].n}（${SK[k].ds}。「${e.name}」に投げ返されて生き残る：${SK[k].cls.map(c=>CN[c]).join('・')}）`:`${SK[k].n}（${SK[k].ds}。「${e.name}」の技を、${SK[k].cls.map(c=>CN[c]).join('・')}が受けて生き残る）`);
    if(ks.length)h+=`<div><b>この合戦で覚えられる技</b>　${ks.join('<br>')}</div>`;
-   const ls=en.filter(u=>u.loot&&u.acc).map(u=>`${ACC[u.acc].n}（${accDs(u.acc)}。「${u.name}」を倒す、または忍びの「盗む」）${SV.got.includes((SV.ng?'ng'+SV.ng+':':'')+ST.id+':'+u.id+':'+u.acc)?'　入手済み':''}`);
+   const ls=en.filter(u=>u.loot&&u.acc).map(u=>`${ACC[u.acc].n}（${accDs(u.acc)}。「${u.name}」を倒す、または忍びの「盗む」）${SV.got.includes((SV.ng?'ng'+SV.ng+':':'')+ST.id+':'+u.rid+':'+u.acc)?'　入手済み':''}`);
    if(ls.length)h+=`<div><b>入手できる装備</b>　${ls.join('<br>')}</div>`}
   const r=$('#prepRw');r.innerHTML=h;r.style.display=h?'':'none'}
  const accRow=u=>{if(!story||!SV.inv.length||u.esc)return '';const mine=u.accId;
   return `<div class="seg acc"><button data-ai="${u.id}" data-acc="" class="${mine?'':'sel'}">追加装備なし<small>—</small></button>${SV.inv.map(it=>{const who=Object.keys(SV.eq).find(n=>SV.eq[n]===it.id&&n!==u.name&&U.some(v=>v.team===PT&&v.name===n));return `<button data-ai="${u.id}" data-acc="${it.id}" class="${mine===it.id?'sel':''}"${who?' disabled':''}>${ACC[it.k].n}<small>${who?who+'が装備中':accDs(it.k)}</small></button>`}).join('')}</div>`};
  $('#prep').innerHTML=U.filter(u=>u.team===PT&&!u.esc).map(u=>{const sp=(u.look&&!CL[u.look]&&SPRM[u.look])||(u.set==='u'?SPR:u.set==='t'?SPR1:u.noflag?(u.c==='nob'?SPRM:{}):SPRM)[u.look||u.c],img=PORT[u.name]?`<img src="${PORT[u.name]}" alt="">`:sp?`<img class="spr" src="${sp.f.src}" alt="">`:porH(u.name,'phs',u.team);
   return `<div class="pr">${img}<div><b>${u.name}</b><span>${CL[u.c].n}・${WPN[u.c][0]}（重さ${WPN[u.c][1]}）</span><small class="lvl">Lv${u.lv}<i><em style="width:${u.exp}%"></em></i>経験 ${u.exp}/100　HP${u.mhp}　攻${u.atk}</small><small>防${u.def}（${ARM[u.arm].n}）　総重量${wgt(u)}　行動の早さ ${quick(u)}${u.leader?'　総大将':''}</small>${u.sk.length?`<small class="sks">技：${u.sk.map(k=>SK[k].n).join('・')}</small>`:''}${story&&(SV.learn[u.name]||[]).some(k=>!u.sk.includes(k))?`<small class="sk0">今の兵種では使えない技：${SV.learn[u.name].filter(k=>!u.sk.includes(k)).map(k=>SK[k].n).join('・')}</small>`:''}${u.acc?`<small class="sks">追加装備：${ACC[u.acc].n}</small>`:''}</div>${u.job?`<div class="seg job">${JOBS.filter(k=>jobVis(k)||u.c0===k).map(k=>{const ok=canTo(u,k);return `<button data-i="${u.id}" data-k="${k}" class="${u.c===k?'sel':''}${ok?'':' lk'}"${ok?'':' disabled'}>${CL[k].n}<small>${ok?(k===u.c0?'元の兵種':(JOBSK[k]||[]).map(x=>SK[x].n).join('')||WPN[k][0]):reqTxt(k)}</small></button>`}).join('')}</div>`:''}${accRow(u)}</div>`}).join('')
-  +(es.length?`<div class="pr"><div></div><div><b>送り届ける者</b><small>${es.map(u=>u.name).join('・')}（兵種は変えられません）</small></div></div>`:'');
+  +(story&&SV.dead.length?`<div class="pr"><div></div><div><b>討死して戻らない者</b><small>${SV.dead.join('・')}</small></div></div>`:'')+(es.length?`<div class="pr"><div></div><div><b>送り届ける者</b><small>${es.map(u=>u.name).join('・')}（兵種は変えられません）</small></div></div>`:'');
 }
 $('#prep').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.ai!==undefined){const u=U[+b.dataset.ai];if(!u||!SV)return;const id=b.dataset.acc;
@@ -961,7 +962,11 @@ function talk(lines){return new Promise(res=>{let i=0,done=false;const T=$('#tal
   else{C.classList.remove('on');B.className='tbox on';B.style.borderTopColor=spkCol(l[0]);B.classList.toggle('has-big',!!PORT[l[0]]);B.innerHTML=`${PORT[l[0]]?`<img class="big" src="${PORT[l[0]]}" alt="">`:''}<div class="who">${porH(l[0],'tp')}<b>${l[0]}</b></div><p>「${l[1]}」</p><span class="nx">▼</span>`}};
  T.onclick=()=>{if(!T.busy)step()};$('#tskip').onclick=e=>{e.stopPropagation();i=lines.length;step()};step()})}
 const SKEY='sengoku-t-story-v1';
-function normSV(v){v.lvs=v.lvs||{};v.learn=v.learn||{};for(const[a,b]of[['上杉謙信','長尾景虎']]){const A=v.lvs[a],B=v.lvs[b];if(B&&(!A||B.lv>A.lv))v.lvs[a]={...B};if(v.learn[b]){const s=v.learn[a]||(v.learn[a]=[]);for(const k of v.learn[b])if(!s.includes(k))s.push(k)}}v.job=v.job||{};v.jobOK=v.jobOK||{};v.unl=v.unl||[];v.lvs=v.lvs||{};v.learn=v.learn||{};v.inv=v.inv||[];v.eq=v.eq||{};v.got=v.got||[];return v}
+const PROT=['村上義清','山本寺定長','宇佐美定満'];
+function futureSpeakers(){const set=new Set();if(!SV)return set;const add=l=>{for(const st of l)if(st[0]==='scene')for(const ln of SCENES[st[1]]||[])if(typeof ln[0]==='string'&&!['@','*','!'].includes(ln[0]))set.add(ln[0])};
+ if(!SV.route){add(COMMON.slice(SV.pos+1));for(const r in ROUTE)add(ROUTE[r])}else{add(ROUTE[SV.route].slice(SV.pos+1));if(SV.route==='uesugi')add(ROUTE.uesugi2)}return set}
+const generic=n=>/の|^村人$|^式神$/.test(n);
+function normSV(v){v.dead=v.dead||[];v.lvs=v.lvs||{};v.learn=v.learn||{};for(const[a,b]of[['上杉謙信','長尾景虎']]){const A=v.lvs[a],B=v.lvs[b];if(B&&(!A||B.lv>A.lv))v.lvs[a]={...B};if(v.learn[b]){const s=v.learn[a]||(v.learn[a]=[]);for(const k of v.learn[b])if(!s.includes(k))s.push(k)}}v.job=v.job||{};v.jobOK=v.jobOK||{};v.unl=v.unl||[];v.lvs=v.lvs||{};v.learn=v.learn||{};v.inv=v.inv||[];v.eq=v.eq||{};v.got=v.got||[];return v}
 const loadSave=()=>{try{const s=JSON.parse(localStorage.getItem(SKEY));return s&&s.v===1?s:null}catch(_){return null}};
 const putSave=s=>{try{localStorage.setItem(SKEY,JSON.stringify(s))}catch(_){}};
 const COMMON=[['scene','s1pre'],['battle','uedahara'],['scene','s1post'],['scene','s2pre'],['battle','toishi'],['scene','s2post'],['scene','inter'],['route']];
@@ -1036,7 +1041,7 @@ async function moveAlong(u,tx,ty,prev){
  const G=ST.win.goal;if(u.esc&&ST.win.type==='escort'&&u.x===G[0]&&u.y===G[1]){u.alive=false;u.escaped=true;u.dead=performance.now();pop(u,'到着','#ffe58a')}
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2800)}
-function addLoot(t){const k=(SV&&SV.ng?'ng'+SV.ng+':':'')+ST.id+':'+t.id+':'+t.acc;if(!RW.it.some(v=>v.key===k))RW.it.push({key:k,k:t.acc})}
+function addLoot(t){const k=(SV&&SV.ng?'ng'+SV.ng+':':'')+ST.id+':'+t.rid+':'+t.acc;if(!RW.it.some(v=>v.key===k))RW.it.push({key:k,k:t.acc})}
 function xpm(u,t){return Math.min(2.5,Math.max(.5,1+.25*(t.lv-u.lv)))}
 async function gainExp(u,n,quiet,tag){u.exp+=n;if(!quiet)pop(u,'経験+'+n+(tag||''),tag==='（格上）'?'#ffe08a':'#bfe6ff');while(u.exp>=100){u.exp-=100;u.lv++;u.mhp+=4;u.hp+=4;u.atk+=2;u.def+=1;u.mag+=2;if(u.batk!==undefined){u.batk+=2;u.bdef+=1;u.bmhp+=4}pop(u,'LEVEL UP!','#9fd8ff');await sleep(500)}}
 async function perform(u,ac,tx,ty){const drilled=[];
@@ -1101,6 +1106,7 @@ async function perform(u,ac,tx,ty){const drilled=[];
  for(const v of U)if(v.boss&&v.alive&&!v.ph2&&v.hp<v.mhp*.5){v.ph2=1;await sleep(300);toast(`${v.name}「……少々、本気を出しまする」`);pop(v,'本気','#ff8ad8');v.mag+=6;v.bres+=4;rdef(v);v.wt=0;
   for(const w of U.filter(w=>w.c==='shiki'&&!w.alive&&w.team===v.team)){let best=null;for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(WA[y][x]||unitAt(x,y))continue;const d=dist(x,y,v.x,v.y);if(d>=1&&d<=3&&(!best||d<best[2]))best=[x,y,d]}
    if(!best)break;w.x=w.rx=best[0];w.y=w.ry=best[1];w.rz=H[w.y][w.x];w.alive=true;w.dead=0;w.hp=w.mhp;w.wt=0;w.bind=0;pop(w,'式神、蘇る','#c9b8ff');await sleep(150)}}
+ for(const v of U)if(v.perm&&!v.alive&&!v.escaped&&!v.permT){v.permT=1;toast(`${v.name}が討死した。勝っても、この者はもう戻らない`)}
  if(mode==='story'&&SV)for(const v of U)if(v.unl&&!v.alive&&!v.unlT&&v.team!==PT&&!normSV(SV).unl.includes(v.unl)){v.unlT=1;toast(`${v.name}を退けた！ 勝てば兵種『${CL[v.unl].n}』が開く`)}
  if(phys&&u.alive)for(const t of tg){if(!u.alive)break;if(!t.alive||t===u||!t.sk.includes('hangeki')||dist(u.x,u.y,t.x,t.y)!==1)continue;
   const drill=t.team===u.team,f=forecast(t,t.x,t.y,u,'atk');f.amt=Math.max(1,Math.round(f.amt*.6*(drill?.5:1)));if(drill)f.hit=100;
@@ -1142,6 +1148,7 @@ function commitRW(){if(!SV)return [];normSV(SV);const out=[];
  for(const v of U){if(v.team!==PT||v.esc)continue;const o=SV.lvs[v.name];if(!o||v.lv>o.lv||(v.lv===o.lv&&v.exp>o.exp)){if(v.lv>v.lv0)out.push(`レベルアップ：${v.name} Lv${v.lv}`);SV.lvs[v.name]={lv:v.lv,exp:v.exp}}}
  for(const v of U)if(v.unl&&!v.alive&&v.team!==PT&&!SV.unl.includes(v.unl)){SV.unl.push(v.unl);out.push(`新しい兵種：「${CL[v.unl].n}」（${v.name}を退けた）`)}
  for(const v of U)if(v.unlA&&v.alive&&v.team===PT&&!SV.unl.includes(v.unlA)){SV.unl.push(v.unlA);out.push(`新しい兵種：「${CL[v.unlA].n}」（${v.name}に教わった）`)}
+ for(const v of U)if(v.perm&&!v.alive&&!v.escaped&&!SV.dead.includes(v.name)){SV.dead.push(v.name);out.push(`討死：${v.name}（もう戻らない）`)}
  RW={sk:[],it:[]};putSave(SV);return out}
 function endBattle(r){over=true;$('#fin').style.display='none';$('#toast').classList.remove('on');const st=mode==='story',w=r==='win';const gain=st&&w?commitRW():[];if(!(st&&w))RW={sk:[],it:[]};$('#ovr').innerHTML=gain.map(g=>`<div>${g}</div>`).join('');$('#ovr').style.display=gain.length?'':'none';$('#ovt').textContent=w?'勝ち戦':'負け戦';$('#ovp').textContent=(w?ST.wt:ST.lt)(PT);
  $('#next').style.display=st&&w?'':'none';$('#retry').style.display=st&&w?'none':'';$('#retry').textContent=st?'やり直す':'もう一度';
