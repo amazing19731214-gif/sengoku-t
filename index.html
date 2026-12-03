@@ -148,7 +148,7 @@ button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
 <section class="scr" id="sideScr" style="display:none"><h2 class="sh">陣営を選ぶ</h2><p class="sp">どちらの軍を率いて戦うか選んでください。</p>
 <div class="sides"><button class="side s0" data-side="0"><span class="mon">毘</span><img src="assets/p_kenshin.jpg" alt=""><span class="tx"><b>上杉軍</b><small>総大将　上杉謙信</small><em>勝利：武田信玄を討ち取る</em></span></button>
 <button class="side s1" data-side="1"><span class="mon">風</span><img src="assets/p_shingen.jpg" alt=""><span class="tx"><b>武田軍</b><small>総大将　武田信玄</small><em>勝利：上杉謙信を討ち取る</em></span></button></div></section>
-<section class="scr" id="prepScr" style="display:none"><h2 class="sh" id="prepH"></h2><p class="sp" id="prepCond" style="color:#f0d27a"></p><div class="rwi" id="prepRw"></div><div class="seg diff" id="diffSel"><button data-diff="normal">ふつう</button><button data-diff="easy">やさしい</button></div><p class="sp">武将ごとに兵種を変えられる（ジョブチェンジ）。物語では、レベルや攻・防・魔が条件に届くと新しい兵種が開く（一度開けばずっと選べる）。兵種ごとに最初から使える技がある（侍：足払い／鎧武者：兜割り／槍足軽：投石／弓足軽：遠矢／忍び：影縫い・盗む／軍師：火計／僧兵：加持祈祷／剣豪：真剣白刃取り）。特別な兵種は物語で開く：剣豪（上泉信綱・山本勘助を退ける）、鬼武者（鬼小島弥太郎を退けるか、味方の弥太郎に教わる）、忍術使い（加藤段蔵を退ける）。正面からの刀や槍を受け止めるので、剣豪には横か後ろから攻めること。受けて覚えた技は、使える兵種のときだけ使える。侍・槍足軽・弓足軽・忍びは、一つの合戦で矢や石を2回受けて生き残ると『矢掴み』を覚え、敵に投げ返されると『投げ返し』を覚える。重い兵種ほど手番が遅い。</p><div class="prep" id="prep"></div>
+<section class="scr" id="prepScr" style="display:none"><h2 class="sh" id="prepH"></h2><p class="sp" id="prepCond" style="color:#f0d27a"></p><div class="rwi" id="prepRw"></div><div class="seg diff" id="diffSel"><button data-diff="normal">ふつう</button><button data-diff="easy">やさしい</button></div><p class="sp">武将ごとに兵種を変えられる（ジョブチェンジ）。物語では、レベルや攻・防・魔が条件に届くと新しい兵種が開く（一度開けばずっと選べる）。兵種ごとに最初から使える技がある（侍：足払い／鎧武者：兜割り／槍足軽：投石／弓足軽：遠矢／忍び：影縫い・盗む／軍師：火計／僧兵：加持祈祷／剣豪：真剣白刃取り／盾武者：かばう・挑発・竹束）。盾武者（防11以上）は隣の味方の代わりに攻撃を受ける守りの要。特別な兵種は物語で開く：剣豪（上泉信綱・山本勘助を退ける）、鬼武者（鬼小島弥太郎を退けるか、味方の弥太郎に教わる）、忍術使い（加藤段蔵を退ける）。正面からの刀や槍を受け止めるので、剣豪には横か後ろから攻めること。受けて覚えた技は、使える兵種のときだけ使える。侍・槍足軽・弓足軽・忍びは、一つの合戦で矢や石を2回受けて生き残ると『矢掴み』を覚え、敵に投げ返されると『投げ返し』を覚える。重い兵種ほど手番が遅い。</p><div class="prep" id="prep"></div>
 <div class="pfoot"><button id="back">陣営を選び直す</button><button class="sortie" id="go">出陣</button></div></section>
 <div class="wrap" id="battle" style="display:none">
 <header><h1>戦国タクティクス</h1><span class="sub" id="cond"></span><span class="turn" id="turn"></span></header>
@@ -180,6 +180,7 @@ const CL={
  vil:{n:'村人',hp:50,mp:0,atk:5,def:8,mag:2,res:6,spd:8,mv:4,jp:2,r:[1,1],sk:[]},
  onmy:{n:'陰陽師',hp:32,mp:28,atk:13,def:5,mag:25,res:18,spd:10,mv:4,jp:2,r:[1,2],sk:['shikigami','hachijin','tonan','katatagae','kekkai']},
  shiki:{n:'式神',hp:20,mp:0,atk:16,def:4,mag:8,res:10,spd:13,mv:5,jp:3,r:[1,1],sk:[]},
+ tate:{n:'盾武者',hp:58,mp:8,atk:17,def:19,mag:3,res:12,spd:8,mv:3,jp:1,r:[1,1],sk:[]},
  oni:{n:'鬼武者',hp:56,mp:6,atk:27,def:13,mag:2,res:6,spd:7,mv:3,jp:1,r:[1,1],sk:[]},
  jut:{n:'忍術使い',hp:34,mp:14,atk:17,def:6,mag:18,res:14,spd:12,mv:4,jp:2,r:[1,1],sk:[]},
  ken:{n:'剣豪',hp:44,mp:8,atk:26,def:8,mag:5,res:10,spd:10,mv:4,jp:2,r:[1,1],sk:[]},
@@ -208,12 +209,15 @@ const SK={fire:{n:'火計',mp:12,r:[1,4]},heal:{n:'加持祈祷',mp:8,r:[0,3]},k
  hachijin:{n:'八陣',mp:6,r:[2,4],ds:'石と幻で迷いの陣を敷く。範囲（十字5マス）の敵は次の手番に動けず、手番も遅れる'},
  katatagae:{n:'方違え',mp:5,r:[0,3],ds:'味方1人が、次に受ける痛手を一度だけ避ける（凶の方角を違える）'},
  kekkai:{n:'結界',mp:6,r:[0,0],ds:'周り2マスの味方（自分も）の守りを、この戦の間3上げる（重ねがけはできない）'},
+ kabau:{n:'かばう',passive:1,ds:'隣の味方が狙われると、代わりに前へ出て攻撃を受ける（術は除く）'},
+ chohatsu:{n:'挑発',mp:3,r:[1,3],ds:'敵1人を挑発し、次の手番は自分しか狙えなくする'},
+ takeba:{n:'竹束',passive:1,ds:'弓・鉄砲・投石などの飛び道具の痛手を半分にする'},
  heishu:{n:'兵種組み',mp:6,r:[0,0],ds:'周り2マスの味方の手番を早める（村上義清の技）'},
  kuruma:{n:'車懸り',mp:8,r:[1,1],m:1,ds:'斬りかかると、敵の隣にいる味方が次々と新手で攻めかかる（各0.6倍）'},
  teate:{n:'手当',mp:0,r:[0,1],ds:'自分か隣の味方の傷を手当てする'}};
 const ACC={kotate:{n:'小盾',d:3,w:5},hachigane:{n:'鉢金',d:1,w:1},kote:{n:'籠手',atk:2,w:3},jinbaori:{n:'陣羽織',res:4,w:2},meiba:{n:'名馬',mv:1,w:4},mamori:{n:'守り札',hp:8,w:0},waraji:{n:'早足の草鞋',jp:1,w:0},oosode:{n:'大袖',d:5,w:9}};
 const accDs=k=>{const a=ACC[k],p=[];if(a.d)p.push('防+'+a.d);if(a.atk)p.push('攻+'+a.atk);if(a.res)p.push('魔防+'+a.res);if(a.mv)p.push('移動+'+a.mv);if(a.jp)p.push('跳躍+'+a.jp);if(a.hp)p.push('HP+'+a.hp);p.push('重'+a.w);return p.join(' ')};
-const LOOK={sam:{b:'#5a3f33',h:'kabuto',c:'#2e2a28'},bus:{b:'#7a2a24',h:'kabuto',c:'#1f1c1b'},ash:{b:'#5a5048',h:'jingasa',c:'#2e2c2a'},arc:{b:'#6b5a40',h:'band'},gun:{b:'#54504a',h:'jingasa',c:'#3a3632'},onm:{b:'#ece6d4',h:'eboshi'},sou:{b:'#d8d0be',h:'hood',c:'#ece6d8'},nin:{b:'#2a2c33',h:'mask',c:'#24262c'},vil:{b:'#8a7350',h:'band'},nob:{b:'#4a3f35',h:'band'},ken:{b:'#3b4a5a',h:'band',c:'#2a3340'},oni:{b:'#6a2420',h:'kabuto',c:'#1c1a19'},onmy:{b:'#f2eee2',h:'eboshi',c:'#3a4a7a'},shiki:{b:'#f6f3ea',h:'mask',c:'#e8e2d0'},jut:{b:'#3a2f45',h:'mask',c:'#2b2433'}};
+const LOOK={sam:{b:'#5a3f33',h:'kabuto',c:'#2e2a28'},bus:{b:'#7a2a24',h:'kabuto',c:'#1f1c1b'},ash:{b:'#5a5048',h:'jingasa',c:'#2e2c2a'},arc:{b:'#6b5a40',h:'band'},gun:{b:'#54504a',h:'jingasa',c:'#3a3632'},onm:{b:'#ece6d4',h:'eboshi'},sou:{b:'#d8d0be',h:'hood',c:'#ece6d8'},nin:{b:'#2a2c33',h:'mask',c:'#24262c'},vil:{b:'#8a7350',h:'band'},nob:{b:'#4a3f35',h:'band'},ken:{b:'#3b4a5a',h:'band',c:'#2a3340'},oni:{b:'#6a2420',h:'kabuto',c:'#1c1a19'},tate:{b:'#4a5560',h:'kabuto',c:'#2b3036'},onmy:{b:'#f2eee2',h:'eboshi',c:'#3a4a7a'},shiki:{b:'#f6f3ea',h:'mask',c:'#e8e2d0'},jut:{b:'#3a2f45',h:'mask',c:'#2b2433'}};
 const LOOKX={kenshin:{b:'#2a3550',h:'hood',c:'#f2efe6'},shingen:{b:'#8a1f1a',h:'kabuto',c:'#1f1c1b',mane:1}},MON=['毘','風'];
 const ld=src=>{const i=new Image();i.src=src;return i};
 const SPR={nin:{f:ld('assets/nin_f.png'),fa:0.546,hf:57.3,b:ld('assets/nin_b.png'),ba:0.442,hb:56.7},kenshin:{f:ld('assets/kenshin_f.png'),fa:0.351,hf:63.0,b:ld('assets/kenshin_b.png'),ba:0.644,hb:62.4},sam:{f:ld('assets/sam_f.png'),fa:0.576,hf:66.7,b:ld('assets/sam_b.png'),ba:0.42,hb:66.7},bus:{f:ld('assets/bus_f.png'),fa:0.647,hf:78.8,b:ld('assets/bus_b.png'),ba:0.362,hb:78.7},arc:{f:ld('assets/arc_f.png'),fa:0.629,hf:80.0,b:ld('assets/arc_b.png'),ba:0.339,hb:79.3},onm:{f:ld('assets/onm_f.png'),fa:0.479,hf:63.7,b:ld('assets/onm_b.png'),ba:0.441,hb:63.2},sou:{f:ld('assets/sou_f.png'),fa:0.567,hf:79.9,b:ld('assets/sou_b.png'),ba:0.419,hb:79.7},ash:{f:ld('assets/ash_f.png'),fa:0.652,hf:78.8,b:ld('assets/ash_b.png'),ba:0.344,hb:77.3}};
@@ -221,14 +225,14 @@ const SPR1={shingen:{f:ld('assets/t_shingen_f.png'),fa:0.483,hf:76.7,b:ld('asset
 const SPRM={yoshikiyo:{f:ld('assets/m_yoshikiyo_f.png'),fa:0.343,hf:76.4,b:ld('assets/m_yoshikiyo_b.png'),ba:0.622,hb:74.8},okinu:{f:ld('assets/m_okinu_f.png'),fa:0.509,hf:75.0,b:ld('assets/m_okinu_b.png'),ba:0.404,hb:73.9},kotaro:{f:ld('assets/m_kotaro_f.png'),fa:0.498,hf:69.9,b:ld('assets/m_kotaro_b.png'),ba:0.466,hb:68.1},ash:{f:ld('assets/m_ash_f.png'),fa:0.643,hf:81.6,b:ld('assets/m_ash_b.png'),ba:0.344,hb:79.7},arc:{f:ld('assets/m_arc_f.png'),fa:0.472,hf:80.8,b:ld('assets/m_arc_b.png'),ba:0.356,hb:76.7},nob:{f:ld('assets/m_nob_f.png'),fa:0.467,hf:77.8,b:ld('assets/m_nob_b.png'),ba:0.514,hb:77.1}};
 const PORT={'柿崎景家':'assets/p_kakizaki.jpg','上杉謙信':'assets/p_kenshin.jpg','春日山の僧兵':'assets/p_kasugayama.jpg','甘粕景持':'assets/p_amakasu.jpg','色部勝長':'assets/p_irobe.jpg','宇佐美定満':'assets/p_usami.jpg','軒猿':'assets/p_nokizaru.jpg','武田信玄':'assets/p_shingen.jpg','武田信繁':'assets/p_nobushige.jpg','飯富虎昌':'assets/p_obu.jpg','馬場信春':'assets/p_baba.jpg','山本勘助':'assets/p_kansuke.jpg','直江景綱':'assets/p_naoe.jpg','鬼小島弥太郎':'assets/p_yataro.jpg','加藤段蔵':'assets/p_danzo.jpg','上泉信綱':'assets/p_kamiizumi.jpg','山本寺愛恵':'assets/p_aikei.jpg','三ツ者':'assets/p_mitsumono.jpg','村上義清':'assets/p_yoshikiyo.jpg','おきぬ':'assets/p_okinu.jpg','小太郎':'assets/p_kotaro.jpg','武田晴信':'assets/p_shingen.jpg','長尾景虎':'assets/p_kenshin.jpg','村上の家臣':'assets/p_kashin.jpg','板垣信方':'assets/p_itagaki.jpg','横田高松':'assets/p_yokota.jpg','村上の老臣':'assets/p_rojin.jpg','甘利虎泰':'assets/p_amari.jpg','弥吉':'assets/p_yakichi.jpg','藤七':'assets/p_toshichi.jpg','弥吉の母':'assets/p_haha.jpg','源三':'assets/p_genzo.jpg','与平':'assets/p_yohei.jpg','伝令':'assets/p_denrei.jpg'};
 const ARM={light:{t:'軽装',n:'腹巻',w:2,d:0},mid:{t:'標準',n:'胴丸',w:8,d:4},heavy:{t:'重装',n:'当世具足',w:16,d:9}};
-const WPN={sam:['打刀',6],bus:['大薙刀',12],ash:['素槍',8],arc:['和弓',4],gun:['火縄銃',10],onm:['軍配',2],ken:['太刀',5],oni:['金棒',12],onmy:['呪符',1],shiki:['紙の刃',0],jut:['苦無',2],sou:['薙刀',8],nin:['忍刀',3],vil:['素手',0],nob:['野太刀',5]};
-const DEFARM={sam:'mid',bus:'heavy',ash:'mid',arc:'light',gun:'light',onm:'light',sou:'light',nin:'light',vil:'light',nob:'light',ken:'light',oni:'mid',jut:'light',onmy:'light',shiki:'light'};
+const WPN={sam:['打刀',6],bus:['大薙刀',12],ash:['素槍',8],arc:['和弓',4],gun:['火縄銃',10],onm:['軍配',2],ken:['太刀',5],oni:['金棒',12],tate:['持盾',6],onmy:['呪符',1],shiki:['紙の刃',0],jut:['苦無',2],sou:['薙刀',8],nin:['忍刀',3],vil:['素手',0],nob:['野太刀',5]};
+const DEFARM={sam:'mid',bus:'heavy',ash:'mid',arc:'light',gun:'light',onm:'light',sou:'light',nin:'light',vil:'light',nob:'light',ken:'light',oni:'mid',jut:'light',onmy:'light',shiki:'light',tate:'mid'};
 const rdef=u=>{const a=u.acc?ACC[u.acc]:{};u.def=u.bdef+ARM[u.arm].d+(a.d||0)+(u.hpmD||0);if(u.batk!==undefined){u.atk=u.batk+(a.atk||0);u.res=u.bres+(a.res||0);u.mv=u.bmv+(a.mv||0);u.jp=u.bjp+(a.jp||0);const m=u.bmhp+(a.hp||0);if(u.mhp!==m){u.mhp=m;u.hp=Math.min(u.hp,m)}}};
 const wgt=u=>WPN[u.c][1]+ARM[u.arm].w+(u.acc?ACC[u.acc].w:0),wtCost=u=>100+wgt(u)*1.2,quick=u=>Math.round(u.spd*1000/wtCost(u));
-const JOBS=['sam','bus','ash','arc','gun','nin','onm','sou','ken','oni','jut'];
+const JOBS=['sam','bus','tate','ash','arc','gun','nin','onm','sou','ken','oni','jut'];
 const SPJ=['ken','oni','jut'];
-const JOBREQ={sam:{atk:20},bus:{atk:24,def:10},ash:{},arc:{},gun:{lv:4},nin:{lv:3},onm:{mag:16},sou:{mag:10},ken:{lv:4,atk:26},oni:{lv:4,atk:26},jut:{lv:4,mag:12}};
-const JOBSK={sam:['ashibarai'],bus:['kabuto'],ash:['toseki'],arc:['toya'],nin:['kagenui'],ken:['shiraha'],oni:['kanabo','gyoso','fudo'],jut:['tobi','dongyu']};
+const JOBREQ={sam:{atk:20},bus:{atk:24,def:10},ash:{},arc:{},gun:{lv:4},nin:{lv:3},onm:{mag:16},sou:{mag:10},ken:{lv:4,atk:26},oni:{lv:4,atk:26},tate:{def:11},jut:{lv:4,mag:12}};
+const JOBSK={sam:['ashibarai'],bus:['kabuto'],ash:['toseki'],arc:['toya'],nin:['kagenui'],ken:['shiraha'],tate:['kabau','chohatsu','takeba'],oni:['kanabo','gyoso','fudo'],jut:['tobi','dongyu']};
 const reqTxt=k=>{const q=JOBREQ[k];return [q.lv&&`Lv${q.lv}`,q.atk&&`攻${q.atk}`,q.def&&`防${q.def}`,q.mag&&`魔${q.mag}`].filter(Boolean).join('・')+'以上'};
 const meets=(u,k)=>{const q=JOBREQ[k];return u.lv>=(q.lv||0)&&u.atk>=(q.atk||0)&&u.def>=(q.def||0)&&u.mag>=(q.mag||0)};
 const jobVis=k=>!SPJ.includes(k)||mode!=='story'||!SV||normSV(SV).unl.includes(k);
@@ -282,7 +286,7 @@ function prep(){phase='prep';cur=null;show('prepScr');
  const dv=$('#diffSel');dv.style.display=mode==='story'?'':'none';for(const b of dv.querySelectorAll('button'))b.classList.toggle('sel',((SV&&SV.diff)||'normal')===b.dataset.diff);
 const es=U.filter(u=>u.team===PT&&u.esc),story=mode==='story'&&SV;if(story){normSV(SV);let ch=0;for(const u of U)if(u.team===PT&&u.job)for(const k of JOBS)if(k!==u.c0&&meets(u,k)){const a=SV.jobOK[u.name]||(SV.jobOK[u.name]=[]);if(!a.includes(k)){a.push(k);ch=1}}if(ch)putSave(SV)}
  {const en=U.filter(u=>u.team!==PT);let h='';
-  if(story){const CN={sam:'侍',bus:'鎧武者',ash:'槍足軽',arc:'弓足軽',gun:'鉄砲足軽',nin:'忍び',ken:'剣豪',oni:'鬼武者',jut:'忍術使い'};
+  if(story){const CN={sam:'侍',bus:'鎧武者',ash:'槍足軽',arc:'弓足軽',gun:'鉄砲足軽',nin:'忍び',ken:'剣豪',tate:'盾武者',oni:'鬼武者',jut:'忍術使い'};
    const ks=[];for(const e of en)for(const k of e.sk)if(SK[k].cls)ks.push(k==='yatsukami'?`${SK[k].n}（${SK[k].ds}。${SK[k].how}。「${e.name}」が使ってくる）`:k==='nagekaeshi'?`${SK[k].n}（${SK[k].ds}。「${e.name}」に投げ返されて生き残る：${SK[k].cls.map(c=>CN[c]).join('・')}）`:`${SK[k].n}（${SK[k].ds}。「${e.name}」の技を、${SK[k].cls.map(c=>CN[c]).join('・')}が受けて生き残る）`);
    if(ks.length)h+=`<div><b>この合戦で覚えられる技</b>　${ks.join('<br>')}</div>`;
    const ls=en.filter(u=>u.loot&&u.acc).map(u=>`${ACC[u.acc].n}（${accDs(u.acc)}。「${u.name}」を倒す、または忍びの「盗む」）${SV.got.includes(ST.id+':'+u.id+':'+u.acc)?'　入手済み':''}`);
@@ -859,6 +863,7 @@ function forecast(a,ax,ay,t,ac,rng){
  if(ac==='shikigami')return{amt:Math.max(1,Math.round(a.mag*1.35-t.res*.6)),hit:92};
  if(ac==='katatagae')return{amt:0,hit:100,ward:1};
  if(ac==='tonan')return{amt:0,hit:100,wind:1};
+ if(ac==='chohatsu')return{amt:0,hit:90,taunt:1};
  if(ac==='hachijin')return{amt:0,hit:Math.max(40,Math.min(95,70+(a.mag-t.res)*1.5)),mei:1};
  if(ac==='kekkai')return{amt:0,hit:100,kek:1};
  if(ac==='heal')return{amt:Math.round(a.mag*1.1+10),hit:100,heal:1};
@@ -866,7 +871,7 @@ function forecast(a,ax,ay,t,ac,rng){
  if(ac==='fire')return{amt:Math.max(1,Math.round(a.mag*1.6-t.res*.7)),hit:95};
  const hd=H[ay][ax]-H[t.y][t.x],hm=Math.max(.7,Math.min(1.3,1+hd*.08)),[dn,dm,hb]=dirInfo(t,ax,ay);
  if(dn==='正面'&&!rng&&a.c!=='arc'&&a.c!=='gun'&&t!==a&&t.sk&&t.sk.includes('shiraha'))return{amt:0,hit:0,dn,sh:1};
- return{amt:Math.max(1,Math.round((a.atk*1.5-t.def*.8)*(dn==='背後'&&a.c==='nin'?1.8:dm)*hm)),hit:Math.max(25,Math.min(99,(a.c==='arc'?72:a.c==='gun'?58:78)+hb+hd*3)),dn};
+ return{amt:Math.max(1,Math.round((a.atk*1.5-t.def*.8)*(dn==='背後'&&a.c==='nin'?1.8:dm)*hm*(t.sk&&t.sk.includes('takeba')&&(rng||a.c==='arc'||a.c==='gun')?.5:1))),hit:Math.max(25,Math.min(99,(a.c==='arc'?72:a.c==='gun'?58:78)+hb+hd*3)),dn};
 }
 function aoe(x,y){return[[x,y],...DIRS.map(([dx,dy])=>[x+dx,y+dy])].filter(([a,b])=>inb(a,b))}
 function targetsOf(ac,x,y){if(ac==='yaribusuma'&&cur0){const t=unitAt(x,y),sx=Math.sign(x-cur0.x),sy=Math.sign(y-cur0.y),b=unitAt(x+sx,y+sy);return [t,b].filter(Boolean)}if(ac==='fire')return aoe(x,y).map(p=>unitAt(p[0],p[1])).filter(Boolean);if(SK[ac]&&SK[ac].area){const c=unitAt(x,y);return alive().filter(v=>c&&v.team!==c.team&&dist(x,y,v.x,v.y)===1)}if(ac==='tonan'){const c=unitAt(x,y);return alive().filter(v=>c&&v.team===c.team&&!v.esc&&v!==c)}if(ac==='hachijin'){const c=cur;return aoe(x,y).map(p=>unitAt(p[0],p[1])).filter(v=>v&&c&&v.team!==c.team)}if(ac==='kekkai'){const c=unitAt(x,y);return alive().filter(v=>c&&v.team===c.team&&!v.esc&&dist(x,y,v.x,v.y)<=2)}if(ac==='heishu'){const c=unitAt(x,y);return alive().filter(v=>c&&v!==c&&v.team===c.team&&!v.esc&&dist(x,y,v.x,v.y)<=2)}const t=unitAt(x,y);return t?[t]:[]}
@@ -898,10 +903,12 @@ async function perform(u,ac,tx,ty){const drilled=[];
  else fx.push({k:'spark',x:tx,y:ty,t0:performance.now()});
  let kills=0;const killed=[];
  const shot=phys&&((ac==='atk'&&u.c==='arc')||ac==='toya'||ac==='toseki'),stone=ac==='toseki',caught=[];
- for(const t of tg){const f=forecast(u,u.x,u.y,t,ac),drill=ac!=='atk'&&!!(SK[ac]&&SK[ac].m)&&t.team===u.team&&t!==u;if(f.sh){pop(t,'白刃取り！','#ffe58a');t.f=faceTo(t.x,t.y,u.x,u.y);continue}if(drill){f.amt=Math.max(1,Math.round(f.amt*.5));f.hit=100}
+ for(let t of tg){if(phys&&t.team!==u.team&&t.alive&&!t.sk.includes('kabau')){const g=alive().find(g=>g.team===t.team&&g!==t&&g!==u&&g.sk.includes('kabau')&&!g.bind&&dist(g.x,g.y,t.x,t.y)===1&&!tg.includes(g));if(g){pop(g,'かばう','#9fd8ff');pop(t,'守られた','#9fd8ff');t=g}}
+  const f=forecast(u,u.x,u.y,t,ac),drill=ac!=='atk'&&!!(SK[ac]&&SK[ac].m)&&t.team===u.team&&t!==u;if(f.sh){pop(t,'白刃取り！','#ffe58a');t.f=faceTo(t.x,t.y,u.x,u.y);continue}if(drill){f.amt=Math.max(1,Math.round(f.amt*.5));f.hit=100}
   if(shot&&t!==u&&t.alive&&t.sk.includes('yatsukami')&&t.c!=='vil'&&Math.random()<.35){pop(t,(stone?'石':'矢')+'を掴んだ！','#ffe58a');if(t.sk.includes('nagekaeshi'))caught.push(t);continue}
   if(f.buff){t.wt=Math.max(0,t.wt-45);pop(t,'手番が早まる','#9fd8ff');continue}
   if(f.ward){t.ward=1;pop(t,'方違え','#c9b8ff');continue}
+  if(f.taunt){if(Math.random()*100<f.hit){t.taunt=u;pop(t,'挑発に乗った','#ffb0a0')}else pop(t,'MISS','#b9c2d0');continue}
   if(f.wind){t.wt=Math.max(0,t.wt-30);pop(t,'追い風','#9fd8ff');continue}
   if(f.mei){if(Math.random()*100<f.hit){t.bind=1;t.wt+=20;pop(t,'八陣に迷う','#c9b8ff')}else pop(t,'MISS','#b9c2d0');continue}
   if(f.kek){if(!t.kek){t.kek=1;t.bdef+=3;rdef(t);pop(t,'結界 防+3','#9fd8ff')}continue}
@@ -1001,13 +1008,14 @@ async function ai(u){
  if(u.vip&&ST.win.type==='reach'){const{tiles,prev}=reach(u),G=ST.win.goal,g=tiles.find(t=>t.x===G[0]&&t.y===G[1]);if(g){await moveAlong(u,g.x,g.y,prev);u.moved=true;await sleep(200);return}}
  if(u.esc){const{tiles,prev}=reach(u),fs=alive().filter(e=>e.team!==u.team);let bt=null;for(const t of tiles){const dg=fs.reduce((n,e)=>n+(dist(t.x,t.y,e.x,e.y)<=e.mv+e.r[1]?1:0),0),sc=(DG?DG[t.y][t.x]:0)+dg*6;if(!bt||sc<bt.sc)bt={...t,sc}}
   if(bt&&(bt.x!==u.x||bt.y!==u.y)){await moveAlong(u,bt.x,bt.y,prev);u.moved=true}await sleep(200);return}
- let{tiles,prev}=reach(u);if(u.moved||(u.duel&&!alive().some(e=>e.team!==u.team&&!e.esc&&e.c!=='vil'&&dist(u.x,u.y,e.x,e.y)<=4)))tiles=tiles.filter(t=>t.x===u.x&&t.y===u.y);const foes=alive().filter(e=>e.team!==u.team&&!(u.duel&&(e.esc||e.c==='vil'))),mates=alive().filter(e=>e.team===u.team);
+ let{tiles,prev}=reach(u);if(u.moved||(u.duel&&!alive().some(e=>e.team!==u.team&&!e.esc&&e.c!=='vil'&&dist(u.x,u.y,e.x,e.y)<=4)))tiles=tiles.filter(t=>t.x===u.x&&t.y===u.y);const tn=u.taunt&&u.taunt.alive?u.taunt:null;u.taunt=null;const foes=alive().filter(e=>e.team!==u.team&&!(u.duel&&(e.esc||e.c==='vil'))&&(!tn||e===tn)),mates=alive().filter(e=>e.team===u.team);
  if(ST.win.type==='hold'&&u.team===PT){const G=ST.win.goal,on=unitAt(G[0],G[1]);if(on===u)tiles=tiles.filter(t=>t.x===u.x&&t.y===u.y);else if(!on){const g=tiles.find(t=>t.x===G[0]&&t.y===G[1]);if(g&&!u.leader)tiles=[g]}}
  const acts=['atk','teate'];for(const s of u.sk)if(!SK[s].passive&&u.mp>=SK[s].mp)acts.push(s);
  const careful=(u.leader||u.vip)&&u.team===PT&&ST.campaign,danger=(x,y)=>careful?foes.reduce((n,e)=>n+(dist(x,y,e.x,e.y)<=e.mv+e.r[1]+1?1:0),0):0;
  let best=null;const consider=(sc,t,ac,x,y)=>{sc-=danger(t.x,t.y)*7;if(sc>0&&(!best||sc>best.sc))best={sc,t,ac,x,y}};
  for(const t of tiles)for(const ac of acts){
   if(ac==='heal'||ac==='teate'){for(const m of mates)if(m.hp<m.mhp*.6&&inRange(u,t.x,t.y,m.x,m.y,ac))consider(m.mhp-m.hp+(m.leader?15:0)-t.d,t,ac,m.x,m.y)}
+  else if(ac==='chohatsu'){for(const e of foes)if(!e.taunt&&inRange(u,t.x,t.y,e.x,e.y,ac)&&mates.some(m=>m!==u&&dist(m.x,m.y,e.x,e.y)<=e.mv+e.r[1]))consider(7+e.atk*.15-t.d*.3,t,ac,e.x,e.y)}
   else if(ac==='tonan'){const n=mates.filter(m=>m!==u&&!m.esc).length;if(n>=3)consider(n*2.5-t.d*.3,t,ac,t.x,t.y)}
   else if(ac==='hachijin'){for(const e of foes){if(!inRange(u,t.x,t.y,e.x,e.y,ac))continue;const n=aoe(e.x,e.y).map(p=>unitAt(p[0],p[1])).filter(v=>v&&v.team!==u.team&&!v.bind).length;if(n)consider(n*7+(n>=2?4:0)-t.d*.3,t,ac,e.x,e.y)}}
   else if(ac==='kekkai'){const n=mates.filter(m=>!m.esc&&!m.kek&&dist(t.x,t.y,m.x,m.y)<=2&&foes.some(e=>dist(m.x,m.y,e.x,e.y)<=e.mv+e.r[1])).length;if(n>=2)consider(n*5-t.d*.3,t,ac,t.x,t.y)}
@@ -1041,7 +1049,7 @@ function setHL(){
   if(pend&&act==='fire')for(const[a,b]of aoe(pend[0],pend[1]))HL.set(key(a,b),'rgba(255,160,40,.6)')}
 }
 function validT(x,y){if(!inRange(cur,cur.x,cur.y,x,y,act))return false;const t=unitAt(x,y);
- if(act==='atk')return !!t&&t.team!==cur.team;if(SK[act]&&SK[act].m)return !!t&&t!==cur;if(act==='steal')return !!t&&t.team!==cur.team&&!!t.acc&&t.loot;if(act==='heishu'||act==='kekkai'||act==='tonan'||(SK[act]&&SK[act].area))return x===cur.x&&y===cur.y;if(act==='shikigami')return !!t&&t.team!==cur.team;if(act==='hachijin')return targetsOf('hachijin',x,y).length>0;if(act==='heal'||act==='teate'||act==='katatagae')return !!t&&t.team===cur.team;return targetsOf('fire',x,y).length>0}
+ if(act==='atk')return !!t&&t.team!==cur.team;if(SK[act]&&SK[act].m)return !!t&&t!==cur;if(act==='steal')return !!t&&t.team!==cur.team&&!!t.acc&&t.loot;if(act==='heishu'||act==='kekkai'||act==='tonan'||(SK[act]&&SK[act].area))return x===cur.x&&y===cur.y;if(act==='shikigami'||act==='chohatsu')return !!t&&t.team!==cur.team;if(act==='hachijin')return targetsOf('hachijin',x,y).length>0;if(act==='heal'||act==='teate'||act==='katatagae')return !!t&&t.team===cur.team;return targetsOf('fire',x,y).length>0}
 const btn=(a,l,dis,cls)=>`<button data-a="${a}"${dis?' disabled':''}${cls?` class="${cls}"`:''}>${l}</button>`;
 function ui(){
  const c=$('#cmds'),u=cur,m=$('#msg');let h='',msg='';
@@ -1060,7 +1068,7 @@ function showInfo(){
  let ex='';
  if(phase==='target'&&pend&&act==='steal'){const t=unitAt(pend[0],pend[1]);if(t&&t.acc)ex=`<div class="fc">${t.name}の<strong>${ACC[t.acc].n}</strong>を盗む（防−${ACC[t.acc].d}・重さ−${ACC[t.acc].w}）</div>`}
  else if(phase==='target'&&pend){const t=targetsOf(act,pend[0],pend[1]);
-  ex='<div class="fc">'+t.map(v=>{const f=forecast(cur,cur.x,cur.y,v,act);const dr=act!=='atk'&&SK[act]&&SK[act].m&&v.team===cur.team&&v!==cur;if(dr)return `${v.name}：<strong>稽古</strong>　ダメージ ${Math.max(1,Math.round(f.amt*.5))}（倒れない）${SK[act].cls.includes(v.c)&&!v.sk.includes(act)?'　この技を覚えられる':''}`;return f.sh?`${v.name}：<strong>白刃取りされる</strong>（正面からは効かない）`:f.buff?`${v.name}：手番が早まる`:f.ward?`${v.name}：次の痛手を一度避ける`:f.wind?`${v.name}：手番が早まる`:f.mei?`${v.name}：迷わせる ${f.hit}%`:f.kek?`${v.name}：守り+3`:f.heal?`${v.name}：回復 <strong>${f.amt}</strong>`:`${v.name}：ダメージ <strong>${f.amt}</strong>　命中 ${f.hit}%${f.dn?'　'+f.dn:''}${v.team===cur.team?'（味方）':''}`}).join('<br>')+'</div>'}
+  ex='<div class="fc">'+t.map(v=>{const f=forecast(cur,cur.x,cur.y,v,act);const dr=act!=='atk'&&SK[act]&&SK[act].m&&v.team===cur.team&&v!==cur;if(dr)return `${v.name}：<strong>稽古</strong>　ダメージ ${Math.max(1,Math.round(f.amt*.5))}（倒れない）${SK[act].cls.includes(v.c)&&!v.sk.includes(act)?'　この技を覚えられる':''}`;return f.sh?`${v.name}：<strong>白刃取りされる</strong>（正面からは効かない）`:f.buff?`${v.name}：手番が早まる`:f.ward?`${v.name}：次の痛手を一度避ける`:f.taunt?`${v.name}：挑発 ${f.hit}%（次は自分しか狙えない）`:f.wind?`${v.name}：手番が早まる`:f.mei?`${v.name}：迷わせる ${f.hit}%`:f.kek?`${v.name}：守り+3`:f.heal?`${v.name}：回復 <strong>${f.amt}</strong>`:`${v.name}：ダメージ <strong>${f.amt}</strong>　命中 ${f.hit}%${f.dn?'　'+f.dn:''}${v.team===cur.team?'（味方）':''}`}).join('<br>')+'</div>'}
  el.innerHTML=`${porH(u.name,'por',u.team)}<div class="nm"><b>${u.name}</b><span>${CL[u.c].n}　Lv${u.lv}${u.leader?'　指揮官':''}${u.esc?'　送り届ける者':''}</span></div>
  <div class="row"><span>HP</span><div class="bar"><b style="width:${u.hp/u.mhp*100}%;background:#c23a3a"></b></div><em>${u.hp}/${u.mhp}</em></div>
  <div class="row"><span>MP</span><div class="bar"><b style="width:${u.mmp?u.mp/u.mmp*100:0}%;background:#3a78c9"></b></div><em>${u.mp}/${u.mmp}</em></div>
