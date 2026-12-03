@@ -47,8 +47,10 @@ button{font:700 15px "Noto Sans JP",sans-serif;min-height:46px;border-radius:10p
 button:disabled{opacity:.32;cursor:default}
 button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
 .waiting{grid-column:1/-1;color:var(--mute);font-size:14px;padding:12px 4px}
-#over{position:absolute;inset:0;display:none;place-items:center;background:#05080699;text-align:center;padding:20px}
-#over.on{display:grid}
+#over{position:fixed;inset:0;display:none;background:#050806e6;text-align:center;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:20}
+#over.on{display:flex;flex-direction:column}
+#over>div{margin:auto 0;width:100%}
+#over .rwo{max-height:42vh;overflow-y:auto;font-size:13px;line-height:1.5;margin-bottom:10px}
 #over h2{font:800 clamp(30px,7vw,48px)/1.1 "Shippori Mincho B1",serif;margin:0 0 8px;letter-spacing:.1em}
 #over p{margin:0 0 14px;color:#d8d2c4}
 #over button{padding:0 26px;background:var(--red)}
