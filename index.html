@@ -176,7 +176,7 @@ const CL={
  sou:{n:'僧兵',hp:40,mp:36,atk:15,def:9,mag:17,res:13,spd:8,mv:3,jp:2,r:[1,1],sk:['heal']},
  nin:{n:'忍び',hp:34,mp:12,atk:19,def:6,mag:8,res:8,spd:11,mv:5,jp:3,r:[1,1],sk:[]},
  vil:{n:'村人',hp:50,mp:0,atk:5,def:8,mag:2,res:6,spd:8,mv:4,jp:2,r:[1,1],sk:[]},
- onmy:{n:'軍配者',hp:32,mp:28,atk:13,def:5,mag:25,res:18,spd:10,mv:4,jp:2,r:[1,2],sk:['shikigami','hachijin','tonan','katatagae','kekkai']},
+ onmy:{n:'陰陽師',hp:32,mp:28,atk:13,def:5,mag:25,res:18,spd:10,mv:4,jp:2,r:[1,2],sk:['shikigami','hachijin','tonan','katatagae','kekkai']},
  oni:{n:'鬼武者',hp:56,mp:6,atk:27,def:13,mag:2,res:6,spd:7,mv:3,jp:1,r:[1,1],sk:[]},
  jut:{n:'忍術使い',hp:34,mp:14,atk:17,def:6,mag:18,res:14,spd:12,mv:4,jp:2,r:[1,1],sk:[]},
  ken:{n:'剣豪',hp:44,mp:8,atk:26,def:8,mag:5,res:10,spd:10,mv:4,jp:2,r:[1,1],sk:[]},
@@ -201,7 +201,7 @@ const SK={fire:{n:'火計',mp:12,r:[1,4]},heal:{n:'加持祈祷',mp:8,r:[0,3]},k
  tobi:{n:'飛び越え',passive:1,ds:'跳躍+3・移動+1。高い塀や段差も飛び越える（忍術使い）'},
  dongyu:{n:'呑牛の術',mp:4,r:[1,3],cls:['jut','nin'],m:.3,ranged:1,eff:'gen',ds:'幻で惑わせ、相手は次の手番に動けず、手番も遅れる'},
  shikigami:{n:'式神',mp:4,r:[2,5],ds:'紙の式神を飛ばし、離れた敵を術で打つ（魔力で威力が決まる）'},
- tonan:{n:'東南の風',mp:7,r:[0,0],ds:'羽団扇で風を呼び、戦場の味方すべての手番を早める'},
+ tonan:{n:'東南の風',mp:7,r:[0,0],ds:'呪符で風を呼び、戦場の味方すべての手番を早める'},
  hachijin:{n:'八陣',mp:6,r:[2,4],ds:'石と幻で迷いの陣を敷く。範囲（十字5マス）の敵は次の手番に動けず、手番も遅れる'},
  katatagae:{n:'方違え',mp:5,r:[0,3],ds:'味方1人が、次に受ける痛手を一度だけ避ける（凶の方角を違える）'},
  kekkai:{n:'結界',mp:6,r:[0,0],ds:'周り2マスの味方（自分も）の守りを、この戦の間3上げる（重ねがけはできない）'},
@@ -218,7 +218,7 @@ const SPR1={shingen:{f:ld('assets/t_shingen_f.png'),fa:0.483,hf:76.7,b:ld('asset
 const SPRM={yoshikiyo:{f:ld('assets/m_yoshikiyo_f.png'),fa:0.343,hf:76.4,b:ld('assets/m_yoshikiyo_b.png'),ba:0.622,hb:74.8},okinu:{f:ld('assets/m_okinu_f.png'),fa:0.509,hf:75.0,b:ld('assets/m_okinu_b.png'),ba:0.404,hb:73.9},kotaro:{f:ld('assets/m_kotaro_f.png'),fa:0.498,hf:69.9,b:ld('assets/m_kotaro_b.png'),ba:0.466,hb:68.1},ash:{f:ld('assets/m_ash_f.png'),fa:0.643,hf:81.6,b:ld('assets/m_ash_b.png'),ba:0.344,hb:79.7},arc:{f:ld('assets/m_arc_f.png'),fa:0.472,hf:80.8,b:ld('assets/m_arc_b.png'),ba:0.356,hb:76.7},nob:{f:ld('assets/m_nob_f.png'),fa:0.467,hf:77.8,b:ld('assets/m_nob_b.png'),ba:0.514,hb:77.1}};
 const PORT={'柿崎景家':'assets/p_kakizaki.jpg','上杉謙信':'assets/p_kenshin.jpg','春日山の僧兵':'assets/p_kasugayama.jpg','甘粕景持':'assets/p_amakasu.jpg','色部勝長':'assets/p_irobe.jpg','宇佐美定満':'assets/p_usami.jpg','軒猿':'assets/p_nokizaru.jpg','武田信玄':'assets/p_shingen.jpg','武田信繁':'assets/p_nobushige.jpg','飯富虎昌':'assets/p_obu.jpg','馬場信春':'assets/p_baba.jpg','山本勘助':'assets/p_kansuke.jpg','直江景綱':'assets/p_naoe.jpg','鬼小島弥太郎':'assets/p_yataro.jpg','加藤段蔵':'assets/p_danzo.jpg','上泉信綱':'assets/p_kamiizumi.jpg','山本寺愛恵':'assets/p_aikei.jpg','三ツ者':'assets/p_mitsumono.jpg','村上義清':'assets/p_yoshikiyo.jpg','おきぬ':'assets/p_okinu.jpg','小太郎':'assets/p_kotaro.jpg','武田晴信':'assets/p_shingen.jpg','長尾景虎':'assets/p_kenshin.jpg','村上の家臣':'assets/p_kashin.jpg','板垣信方':'assets/p_itagaki.jpg','横田高松':'assets/p_yokota.jpg','村上の老臣':'assets/p_rojin.jpg','甘利虎泰':'assets/p_amari.jpg','弥吉':'assets/p_yakichi.jpg','藤七':'assets/p_toshichi.jpg','弥吉の母':'assets/p_haha.jpg','源三':'assets/p_genzo.jpg','与平':'assets/p_yohei.jpg','伝令':'assets/p_denrei.jpg'};
 const ARM={light:{t:'軽装',n:'腹巻',w:2,d:0},mid:{t:'標準',n:'胴丸',w:8,d:4},heavy:{t:'重装',n:'当世具足',w:16,d:9}};
-const WPN={sam:['打刀',6],bus:['大薙刀',12],ash:['素槍',8],arc:['和弓',4],gun:['火縄銃',10],onm:['軍配',2],ken:['太刀',5],oni:['金棒',12],onmy:['羽団扇',1],jut:['苦無',2],sou:['薙刀',8],nin:['忍刀',3],vil:['素手',0],nob:['野太刀',5]};
+const WPN={sam:['打刀',6],bus:['大薙刀',12],ash:['素槍',8],arc:['和弓',4],gun:['火縄銃',10],onm:['軍配',2],ken:['太刀',5],oni:['金棒',12],onmy:['呪符',1],jut:['苦無',2],sou:['薙刀',8],nin:['忍刀',3],vil:['素手',0],nob:['野太刀',5]};
 const DEFARM={sam:'mid',bus:'heavy',ash:'mid',arc:'light',gun:'light',onm:'light',sou:'light',nin:'light',vil:'light',nob:'light',ken:'light',oni:'mid',jut:'light',onmy:'light'};
 const rdef=u=>{const a=u.acc?ACC[u.acc]:{};u.def=u.bdef+ARM[u.arm].d+(a.d||0)+(u.hpmD||0);if(u.batk!==undefined){u.atk=u.batk+(a.atk||0);u.res=u.bres+(a.res||0);u.mv=u.bmv+(a.mv||0);u.jp=u.bjp+(a.jp||0);const m=u.bmhp+(a.hp||0);if(u.mhp!==m){u.mhp=m;u.hp=Math.min(u.hp,m)}}};
 const wgt=u=>WPN[u.c][1]+ARM[u.arm].w+(u.acc?ACC[u.acc].w:0),wtCost=u=>100+wgt(u)*1.2,quick=u=>Math.round(u.spd*1000/wtCost(u));
@@ -590,7 +590,7 @@ const SCENES={
   ['*','霧の中から、上杉の兵が本陣へなだれ込んできた。妻女山へ向かった別働隊は、まだ戻らない。'],
   ['武田信玄','動くな。床几を離れれば、本陣が崩れる'],
   ['伝令','御屋形様、別働隊はまもなく！'],
-  ['伝令','敵の中に、羽団扇を持った妙な軍配者が！ 越後で「先生」と呼ばれる山本寺愛恵とか'],
+  ['伝令','敵の中に、白い狩衣の陰陽師が！ 越後で「先生」と呼ばれる山本寺愛恵とか'],
   ['武田信玄','ならば、それまで持たせよ'],
   ['伝令','先頭は柿崎景家！ 越後一の猛将にございます'],
   ['*','勝利条件：6ターン目の終わりまで本陣を守る<br>敗北条件：武田信玄の討死／敵が本陣に入る']],
@@ -690,10 +690,10 @@ const SCENES={
   ['宇佐美定満','何人来るかは聞いておりませぬ。ここにいる方は、皆お連れします'],
   ['*','宇佐美の後ろから、烏帽子に白い狩衣の男が、のんびりと歩み出た。'],
   ['山本寺愛恵','山本寺愛恵と申す。号は晴明斎。安倍晴明公にあやかった、少々大それた号でござる'],
-  ['宇佐美定満','長尾家の軍配者です。天文、陰陽、兵法、何でも心得ておられる。羽団扇ひとつで風を呼ぶとも、石を兵に変えるとも噂される方で、家中では皆、「先生」と呼んでおります'],
+  ['宇佐美定満','長尾家お抱えの陰陽師です。日取りも方角もこの方が占い、軍略の相談にも乗られる。札一枚で風を呼ぶとも、石を兵に変えるとも噂される方で、家中では皆、「先生」と呼んでおります'],
   ['山本寺愛恵','噂は噂。ただ、風の向きくらいは読めまする'],
   ['山本寺愛恵','今朝の卦は「北に吉、背後に凶」。……ほれ、言うたとおり、後ろから来ましたぞ'],
-  ['*','山本寺愛恵は軍配者（愛恵だけの兵種）です。妖術めいた技を使います。『式神』で離れた敵を打ち、『八陣』で敵をまとめて迷わせ、『東南の風』で味方全員の手番を早めます。『方違え』『結界』で味方を守ることもできます。'],
+  ['*','山本寺愛恵は陰陽師（愛恵だけの兵種）です。妖術めいた技を使います。『式神』で離れた敵を打ち、『八陣』で敵をまとめて迷わせ、『東南の風』で味方全員の手番を早めます。『方違え』『結界』で味方を守ることもできます。'],
   ['*','※山本寺家は越後上杉氏の一門で、不動山城を守った実在の家です。山本寺愛恵はこのゲームの架空の人物です。'],
   ['村上の家臣','殿、後ろから武田の追手が！'],
   ['藤七','先生の言うとおりだ……。おきぬさん、小太郎、こっちだ。足元に気をつけろ'],
