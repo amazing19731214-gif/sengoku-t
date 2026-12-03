@@ -47,6 +47,13 @@ button{font:700 15px "Noto Sans JP",sans-serif;min-height:46px;border-radius:10p
 button:disabled{opacity:.32;cursor:default}
 button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
 .waiting{grid-column:1/-1;color:var(--mute);font-size:14px;padding:12px 4px}
+#guide{position:fixed;inset:0;z-index:60;display:none;background:#050806e6;overflow-y:auto;-webkit-overflow-scrolling:touch}#guide.on{display:block}
+#guide .gin{max-width:640px;margin:0 auto;padding:12px 12px 40px;color:#e9e2d0}
+#guide .ghead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#0d120f;padding:8px 0;z-index:2}
+#guide .ghead b{font:800 20px 'Shippori Mincho B1',serif}#guide .ghead button{padding:6px 14px;min-height:36px;background:#2a3a31}
+#guide .gtabs{display:flex;gap:6px;margin:8px 0}#guide .gtabs button{flex:1;min-height:38px;background:#1f2a24}#guide .gtabs button.sel{background:#b3263b}
+.gc{background:#efe6d2;color:#2a2420;border-radius:10px;padding:10px 12px;margin:8px 0}.gc h4{margin:0 0 4px;font:800 17px 'Shippori Mincho B1',serif}.gc h4 small{font:600 12px sans-serif;color:#7a6a58;margin-left:6px}.gc p{margin:4px 0;font-size:13px;line-height:1.6}.gc .st{font-size:12px;color:#5a4e42}.gc .tg{display:inline-block;font-size:11px;padding:1px 6px;border-radius:8px;background:#d9c9a8;margin-right:4px}.gh{margin:14px 0 4px;color:#f0d27a;font-weight:800}
+.gbtn{display:inline-block;margin-left:6px;padding:2px 10px;min-height:30px;font-size:13px;background:#3a5a48}
 #over{position:fixed;inset:0;display:none;background:#050806e6;text-align:center;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:20}
 #over.on{display:flex;flex-direction:column}
 #over>div{margin:auto 0;width:100%}
@@ -139,7 +146,7 @@ button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
  .foot{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style></head><body>
-<div class="title" id="title"><div class="tf"><h2>戦国<br>タクティクス</h2><span class="seal">川中島の戦い</span><div class="tmenu"><button id="newStory">物語をはじめる</button><button id="contStory" class="sub2">つづきから</button><button id="freeBattle" class="sub2">自由合戦　川中島</button></div><small>物語：村上義清の戦いから、川中島へ</small></div></div>
+<div class="title" id="title"><div class="tf"><h2>戦国<br>タクティクス</h2><span class="seal">川中島の戦い</span><div class="tmenu"><button id="newStory">物語をはじめる</button><button id="contStory" class="sub2">つづきから</button><button id="freeBattle" class="sub2">自由合戦　川中島</button><button class="sub2" data-guide>兵種と技の説明</button></div><small>物語：村上義清の戦いから、川中島へ</small></div></div>
 <div class="talk" id="talk"><div class="tbg"></div><button class="tskip" id="tskip">スキップ</button><div class="tcard" id="tcard"></div><div class="tbox" id="tbox"></div><div class="blk"></div></div>
 <section class="scr" id="routeScr" style="display:none"><h2 class="sh">分かれ道</h2><p class="sp">どちらの側から、この先を見届けますか。もう一方は、あとから遊べます。</p>
 <div class="sides"><button class="side s1" data-route="takeda"><span class="done">見届けた</span><span class="mon">風</span><img src="assets/p_nobushige.jpg" alt=""><span class="tx"><b>武田編</b><small>空の城</small><span class="desc">武田晴信と弟・信繁が、主のいなくなった葛尾城に入る。戻ってくる村人を、城門まで送り届けよ。</span></span></button>
@@ -149,7 +156,7 @@ button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
 <section class="scr" id="sideScr" style="display:none"><h2 class="sh">陣営を選ぶ</h2><p class="sp">どちらの軍を率いて戦うか選んでください。</p>
 <div class="sides"><button class="side s0" data-side="0"><span class="mon">毘</span><img src="assets/p_kenshin.jpg" alt=""><span class="tx"><b>上杉軍</b><small>総大将　上杉謙信</small><em>勝利：武田信玄を討ち取る</em></span></button>
 <button class="side s1" data-side="1"><span class="mon">風</span><img src="assets/p_shingen.jpg" alt=""><span class="tx"><b>武田軍</b><small>総大将　武田信玄</small><em>勝利：上杉謙信を討ち取る</em></span></button></div></section>
-<section class="scr" id="prepScr" style="display:none"><h2 class="sh" id="prepH"></h2><p class="sp" id="prepCond" style="color:#f0d27a"></p><div class="rwi" id="prepRw"></div><div class="seg diff" id="diffSel"><button data-diff="normal">ふつう</button><button data-diff="easy">やさしい</button></div><p class="sp">武将ごとに兵種を変えられる（ジョブチェンジ）。物語では、レベルや攻・防・魔が条件に届くと新しい兵種が開く（一度開けばずっと選べる）。兵種ごとに最初から使える技がある（侍：足払い／鎧武者：兜割り／槍足軽：投石／弓足軽：遠矢／忍び：影縫い・盗む／軍師：火計／僧兵：加持祈祷／剣豪：真剣白刃取り／盾武者：かばう・挑発・竹束）。盾武者（防11以上）は隣の味方の代わりに攻撃を受ける守りの要。特別な兵種は物語で開く：剣豪（上泉信綱・山本勘助を退ける）、鬼武者（鬼小島弥太郎を退けるか、味方の弥太郎に教わる）、忍術使い（加藤段蔵を退ける）。正面からの刀や槍を受け止めるので、剣豪には横か後ろから攻めること。受けて覚えた技は、使える兵種のときだけ使える。忍び・忍術使いは、空蝉や見切りで攻撃をかわされると、その技を目で盗んで覚える。侍・槍足軽・弓足軽・忍びは、一つの合戦で矢や石を2回受けて生き残ると『矢掴み』を覚え、敵に投げ返されると『投げ返し』を覚える。重い兵種ほど手番が遅い。</p><div class="prep" id="prep"></div>
+<section class="scr" id="prepScr" style="display:none"><h2 class="sh" id="prepH"></h2><p class="sp" id="prepCond" style="color:#f0d27a"></p><div class="rwi" id="prepRw"></div><div class="seg diff" id="diffSel"><button data-diff="normal">ふつう</button><button data-diff="easy">やさしい</button></div><p class="sp">武将ごとに兵種を変えられる（ジョブチェンジ）。覚えた技は、使える兵種のときだけ使える。<button class="gbtn" data-guide>兵種と技の説明を見る</button></p><div class="prep" id="prep"></div>
 <div class="pfoot"><button id="back">陣営を選び直す</button><button class="sortie" id="go">出陣</button></div></section>
 <div class="wrap" id="battle" style="display:none">
 <header><h1>戦国タクティクス</h1><span class="sub" id="cond"></span><span class="turn" id="turn"></span></header>
@@ -160,6 +167,7 @@ button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
 <div class="panel"><div class="card" id="info"></div><div class="cmds" id="cmds"></div></div>
 <p class="foot">足軽の槍は2マス先まで届く。鉄砲は威力も射程も大きいが命中が低く、重い。忍びは背後からの一撃が特に強い（1.8倍）。鎧が重いほど次の手番が遅くなる（行動の早さ＝速さ÷重さで決まる）。「オート」で味方もAIにおまかせ（もう一度押すと解除）。マップはドラッグでスクロール、手番が変わると自動で戻ります。高い所から攻撃すると有利、背後からは1.5倍・側面は1.25倍。行動しないと次の手番が早く回ってくる（WT制）。弓は高所から射程が伸びる。軍師の火計は味方も巻き込むので注意。</p>
 </div>
+<div id="guide"><div class="gin"><div class="ghead"><b>兵種と技の書</b><button id="gClose">閉じる</button></div><div class="gtabs"><button data-gt="job" class="sel">兵種</button><button data-gt="sk">技</button></div><div id="gBody"></div></div></div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -308,6 +316,29 @@ $('#prep').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(id){const it=SV.inv.find(v=>v.id===id);SV.eq[u.name]=id;u.acc=it.k;u.accId=id}else{u.acc=null;u.accId=null}
   rdef(u);u.hp=u.mhp;putSave(SV);const y=window.scrollY;prep();window.scrollTo(0,y);return}
  const u=U[+b.dataset.i];if(!u||b.dataset.i===undefined||!u.job)return;const k=b.dataset.k;if(mode==='story'&&SV){normSV(SV);if(k===u.c0)delete SV.job[u.name];else SV.job[u.name]=k;putSave(SV)}else{if(k===u.c0)delete FJOB[u.name];else FJOB[u.name]=k;try{localStorage.setItem('sengoku-t-jobs',JSON.stringify(FJOB))}catch(e){}}const y=window.scrollY;init();window.scrollTo(0,y)});
+
+const CDESC={sam:'刀を使う、攻めと守りのつりあった武士。多くの技を受けて覚えられる万能型。',bus:'当世具足と大薙刀の重い前衛。硬くて力も強いが、足は遅い。',tate:'持盾と竹束で味方を守る守りの要。攻撃は弱いが、いちばん硬い。紙装甲の仲間の隣に置いて守らせる。',ash:'2マス先まで届く素槍の足軽。丈夫で扱いやすい、戦の主力。',arc:'2〜4マス先を射る弓の足軽。高い所から射ると有利。体は弱い。',gun:'2〜5マス先を撃つ火縄銃の足軽。威力はいちばん高いが、当たりにくく重い。',nin:'いちばん身軽で速い。背後からの一撃は1.8倍。『盗む』で敵の装備を奪える。空蝉・見切りを覚えると回避の盾になる。',onm:'火計で十字5マスの敵をまとめて焼く術者。体はとても弱いので後ろに置く。',sou:'加持祈祷で味方の傷をいやす。薙刀で戦うこともできる。',ken:'速くて攻撃の高い剣の達人。正面からの刀や槍を白刃取りで防ぐ。',oni:'金棒を振るう怪力。隣の敵をまとめて吹き飛ばし、自分は吹き飛ばされない。足は遅い。',jut:'段差を飛び越え、幻術で敵の足を止める術の忍び。',onmy:'山本寺愛恵だけの兵種。式神・八陣・東南の風など、妖術で戦場を操る。'};
+const CHAR_SK={heishu:'村上義清・直江兼続が最初から持つ',kuruma:'上杉謙信が最初から持つ',fire:'軍師が最初から持つ',heal:'僧兵が最初から持つ',steal:'忍びが最初から持つ',teate:'誰でも使える',shikigami:'陰陽師（山本寺愛恵）',hachijin:'陰陽師（山本寺愛恵）',tonan:'陰陽師（山本寺愛恵）',katatagae:'陰陽師（山本寺愛恵）',kekkai:'陰陽師（山本寺愛恵）'};
+const SKDS2={fire:'範囲（十字5マス）の敵を炎で焼く。魔力で威力が決まる',heal:'味方1人の傷をいやす',steal:'隣の敵が持つ追加装備を奪う（物語のみ）'};
+const CNA={sam:'侍',bus:'鎧武者',ash:'槍足軽',arc:'弓足軽',gun:'鉄砲足軽',nin:'忍び',ken:'剣豪',tate:'盾武者',oni:'鬼武者',jut:'忍術使い',onm:'軍師',sou:'僧兵'};
+const UNLK={ken:'物語で剣豪（上泉信綱・山本勘助）を退けると開く',oni:'物語で鬼小島弥太郎を退けるか、味方の弥太郎に教わると開く',jut:'物語で加藤段蔵を退けると開く'};
+function skHow(k){const S=SK[k],out=[];const jobs=Object.keys(JOBSK).filter(j=>JOBSK[j].includes(k));if(jobs.length)out.push(jobs.map(j=>CNA[j]).join('・')+'になると使える');
+ if(CHAR_SK[k])out.push(CHAR_SK[k]);
+ if(S.cls){const who=S.cls.map(c=>CNA[c]).join('・');
+  if(k==='yatsukami')out.push('受けて覚える：'+who+'が、一つの合戦で矢や石を2回受けて生き残る');
+  else if(k==='utsusemi'||k==='mikiri')out.push('見て覚える：'+who+'が、この技を持つ敵に攻撃をかわされる');
+  else if(k==='nagekaeshi')out.push('受けて覚える：'+who+'が、敵に投げ返されて生き残る');
+  else if(k==='hangeki')out.push('受けて覚える：'+who+'が、敵の反撃を受けて生き残る');
+  else out.push('受けて覚える：'+who+'が、敵（または稽古の味方）からこの技を受けて生き残る')}
+ return out}
+function guideHTML(t){if(t==='job'){return [...JOBS,'onmy'].map(k=>{const c=CL[k],q=JOBREQ[k];const req=k==='onmy'?'山本寺愛恵だけ':((UNLK[k]?UNLK[k]+'。':'')+(q&&Object.keys(q).length?reqTxt(k)+'でなれる':'誰でもなれる'));const sk=[...(c.sk||[]),...(JOBSK[k]||[])].filter((v,i,a)=>a.indexOf(v)===i);
+  return `<div class="gc"><h4>${c.n}<small>${WPN[k][0]}・${ARM[DEFARM[k]].n}</small></h4><p>${CDESC[k]||''}</p><p class="st">HP${c.hp}　攻${c.atk}　防${c.def}　魔${c.mag}　速${c.spd}　移動${c.mv}　跳躍${c.jp}　射程${c.r[0]===c.r[1]?c.r[0]:c.r[0]+'〜'+c.r[1]}　重さ${WPN[k][1]+ARM[DEFARM[k]].w}</p><p><span class="tg">なり方</span>${req}</p>${sk.length?`<p><span class="tg">最初から使える技</span>${sk.map(x=>SK[x].n).join('・')}</p>`:''}</div>`}).join('')}
+ const grp=[['攻撃の技',k=>SK[k].m&&!SK[k].passive],['術・補助の技',k=>!SK[k].m&&!SK[k].passive],['受け身の技（自動で発動）',k=>SK[k].passive]];
+ return '<p style="font-size:13px;color:#cfc6b2">Lv（レベル）は戦うたびに上がり、HP+4・攻+2・防+1・魔+2ずつ伸びる。技は「受けて覚える」が基本で、受けたあとその合戦に勝つと身につく。味方どうしの稽古（味方に技を使う）でも覚えられる。</p>'+grp.map(([h,f])=>`<div class="gh">${h}</div>`+Object.keys(SK).filter(k=>f(k)).map(k=>{const S=SK[k];const meta=S.passive?'':`気力${S.mp||0}　${S.r[1]===0?'自分の周り':'射程'+(S.r[0]===S.r[1]?S.r[0]:S.r[0]+'〜'+S.r[1])}`;
+  return `<div class="gc"><h4>${S.n}<small>${meta}</small></h4><p>${S.ds||SKDS2[k]||''}</p>${skHow(k).map(x=>`<p><span class="tg">${/^(受けて|見て)/.test(x)?'覚え方':'使える人'}</span>${x.replace(/^(受けて覚える|見て覚える)：/,'')}</p>`).join('')}</div>`}).join('')).join('')}
+let gTab='job';function openGuide(){$('#guide').classList.add('on');drawGuide()}function drawGuide(){$('#gBody').innerHTML=guideHTML(gTab);for(const b of document.querySelectorAll('#guide [data-gt]'))b.classList.toggle('sel',b.dataset.gt===gTab)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-guide]')){e.preventDefault();openGuide();return}const g=e.target.closest('#guide [data-gt]');if(g){gTab=g.dataset.gt;drawGuide();$('#guide').scrollTop=0}});
+$('#gClose').onclick=()=>$('#guide').classList.remove('on');
 $('#diffSel').addEventListener('click',e=>{const b=e.target.closest('[data-diff]');if(!b||!SV)return;SV.diff=b.dataset.diff;putSave(SV);init()});
 $('#go').onclick=()=>{show('battle');$('#cond').textContent=ST.cond(PT);updTurn();
  $('.panel').style.display='';pan={x:0,y:0};requestAnimationFrame(resize);for(const u of U)u.wt=60+wgt(u)+Math.random()*10;loop(gid)};
