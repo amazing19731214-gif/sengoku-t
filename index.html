@@ -143,7 +143,8 @@ button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
 <div class="talk" id="talk"><div class="tbg"></div><button class="tskip" id="tskip">スキップ</button><div class="tcard" id="tcard"></div><div class="tbox" id="tbox"></div><div class="blk"></div></div>
 <section class="scr" id="routeScr" style="display:none"><h2 class="sh">分かれ道</h2><p class="sp">どちらの側から、この先を見届けますか。もう一方は、あとから遊べます。</p>
 <div class="sides"><button class="side s1" data-route="takeda"><span class="done">見届けた</span><span class="mon">風</span><img src="assets/p_nobushige.jpg" alt=""><span class="tx"><b>武田編</b><small>空の城</small><span class="desc">武田晴信と弟・信繁が、主のいなくなった葛尾城に入る。戻ってくる村人を、城門まで送り届けよ。</span></span></button>
-<button class="side s0" data-route="uesugi"><span class="done">見届けた</span><span class="mon">毘</span><img src="assets/p_usami.jpg" alt=""><span class="tx"><b>上杉編</b><small>越後への道</small><span class="desc">長尾景虎の命を受けた宇佐美定満が、山道の義清を迎えに行く。残された家臣と村人を、越後への出口まで連れ出せ。</span></span></button></div>
+<button class="side s0" data-route="uesugi"><span class="done">見届けた</span><span class="mon">毘</span><img src="assets/p_usami.jpg" alt=""><span class="tx"><b>上杉編</b><small>越後への道</small><span class="desc">長尾景虎の命を受けた宇佐美定満が、山道の義清を迎えに行く。残された家臣と村人を、越後への出口まで連れ出せ。</span></span></button>
+<button class="side s0" data-route="uesugi2" style="display:none"><span class="done">見届けた</span><span class="mon">毘</span><img src="assets/p_kenshin.jpg" alt=""><span class="tx"><b>上杉編 第二部</b><small>謙信の晩年から魚津城へ</small><span class="desc">上杉編のレベル・技・装備を引き継いで続きを遊ぶ。唐沢山城・手取川・御館の乱・魚津城。</span></span></button></div>
 <div class="pfoot"><button id="rTitle">タイトルへ</button></div></section>
 <section class="scr" id="sideScr" style="display:none"><h2 class="sh">陣営を選ぶ</h2><p class="sp">どちらの軍を率いて戦うか選んでください。</p>
 <div class="sides"><button class="side s0" data-side="0"><span class="mon">毘</span><img src="assets/p_kenshin.jpg" alt=""><span class="tx"><b>上杉軍</b><small>総大将　上杉謙信</small><em>勝利：武田信玄を討ち取る</em></span></button>
@@ -271,9 +272,9 @@ function init(id){$('#fin').style.display='none';
   if(o.ld){u.hp+=e&&bon?24:8;u.atk+=e&&bon?4:2;u.def+=e&&bon?2:1}
   if(e){const named=!/の|野伏り|村人/.test(o.n);u.lv+=(o.ld||named?1:0)+(bon?(o.ld?2:1):0);if(named&&!o.ld){u.hp+=4;u.atk+=1}}
   if(e&&mode==='story'&&SV&&SV.diff==='easy'){u.hp=Math.round(u.hp*.85);u.atk=Math.round(u.atk*.85);u.mag=Math.round(u.mag*.85)}
-  if(o.t===PT&&mode==='story'&&SV&&!o.esc){normSV(SV);const L=SV.lvs[o.n];if(L&&L.lv>u.lv){const n=L.lv-u.lv;u.lv=L.lv;u.hp+=4*n;u.atk+=2*n;u.def+=n;u.mag+=2*n}if(L)u.exp=L.lv>=u.lv?L.exp:0}
+  if(o.t===PT&&mode==='story'&&SV&&!o.esc){normSV(SV);const L0=SV.lvs[o.n],pv=Math.max(o.plv||0,ST.plv||0),L=L0&&L0.lv>=pv?L0:(pv?{lv:pv,exp:0}:L0);if(L&&L.lv>u.lv){const n=L.lv-u.lv;u.lv=L.lv;u.hp+=4*n;u.atk+=2*n;u.def+=n;u.mag+=2*n}if(L)u.exp=L.lv>=u.lv?L.exp:0}
   u.lv0=u.lv;u.arm=DEFARM[c];u.bdef=u.def-ARM[DEFARM[c]].d;
-  if(o.sk2)u.sk.push(...o.sk2);for(const k of INNATE[o.n]||[])if(!u.sk.includes(k))u.sk.push(k);if(e&&SPJ.includes(o.c))for(const k of JOBSK[o.c])if(!u.sk.includes(k))u.sk.push(k);u.unlA=o.unlA;if(o.lvp){u.lv+=o.lvp;u.hp+=4*o.lvp;u.atk+=2*o.lvp;u.def+=o.lvp;u.mag+=2*o.lvp}u.duel=o.duel;u.unl=o.unl;u.boss=!!o.boss;if(e&&c==='onmy'&&!o.boss)u.sk=u.sk.filter(k=>k==='shikigami'||k==='kekkai');if(o.t===PT&&!o.esc)for(const k of JOBSK[c]||[])if(!u.sk.includes(k))u.sk.push(k);u.loot=!!o.loot;u.acc=o.acc||null;
+  if(o.sk2)u.sk.push(...o.sk2);for(const k of INNATE[o.n]||[])if(!u.sk.includes(k))u.sk.push(k);if(e&&SPJ.includes(o.c))for(const k of JOBSK[o.c])if(!u.sk.includes(k))u.sk.push(k);u.unlA=o.unlA;{const lp=(o.lvp||0)+(e&&ST.elv?ST.elv:0);if(lp){u.lv+=lp;u.hp+=4*lp;u.atk+=2*lp;u.def+=lp;u.mag+=2*lp}}u.duel=o.duel;u.unl=o.unl;u.boss=!!o.boss;if(e&&c==='onmy'&&!o.boss)u.sk=u.sk.filter(k=>k==='shikigami'||k==='kekkai');if(o.t===PT&&!o.esc)for(const k of JOBSK[c]||[])if(!u.sk.includes(k))u.sk.push(k);u.loot=!!o.loot;u.acc=o.acc||null;
   if(o.t===PT&&mode==='story'&&SV){normSV(SV);for(const k of SV.learn[o.n]||[])if(!u.sk.includes(k)&&SK[k]&&(SK[k].cls||[]).includes(c))u.sk.push(k);
    const id=SV.eq[o.n],it=SV.inv.find(v=>v.id===id);if(it&&!usedAcc.has(id)){u.acc=it.k;u.accId=id;usedAcc.add(id)}}
   if(u.sk.includes('tobi')){u.jp+=3;u.mv+=1}
@@ -317,6 +318,10 @@ $('#sideScr').addEventListener('click',e=>{const b=e.target.closest('[data-side]
 const RS=a=>a.map(([n,c,t,x,y,f,o])=>({n,c,t,x,y,f,...(o||{})}));
 const TT={set:'t'},TTL={set:'t',ld:1};
 const MAP_TOI=["555551000000","555551001100","555550011210","555550012210","555550001100","004000000000","003000000000","002000001100","001100001210","000110000110","000000000000","000000000000"],MAP_UED=["111000000011","110000000001","100000000000","000000000000","000000000000","ww0www0ww0ww","ww0www0ww0ww","000000000000","000000000000","000000000001","100000000011","110000000111"],MAP_ECH=["001233444444","100123344444","210012334444","321001233444","432100123344","443210012334","444321001233","444432100123","444443210012","444444321001","444444432100","444444443210"];
+const MAP_KARA=["554432100000","554432100000","443321000000","333210000110","222100001110","111000011100","000000111000","000001110000","000011100000","001111000000","011110000000","111100000000"];
+const MAP_TED=["110000ww0011","110000ww0011","100000ww0001","000000000000","000000000000","00000www0000","0000www00000","0000ww000000","000000000000","1000ww000001","1100ww000011","2110ww000112"];
+const MAP_OTA=["000000000000","022222200000","020000200000","020110200000","020110200000","020000200000","022002200000","000000000000","000000001100","000000011100","000000111110","000001111111"];
+const MAP_UOZ=["000000000000","000000000000","000011110000","000122221000","001233332100","001234432100","001234432100","001233332100","000122221000","000011110000","wwww0000wwww","wwwwwwwwwwww"];
 const MAP_HB=["111000000000","110000000000","100000000000","000000100000","000001110000","000000100000","000000000000","000000000000","000110000000","000110000000","0000000www00","000000wwww00"];
 const MAP_KZ=["444433221000","444433210000","444432100000","443321000000","332210000110","221100001221","110000012221","1000000ww110","000000www000","000110ww0000","001221000000","012221000000"];
 const TU={set:'u'};
@@ -399,6 +404,26 @@ const STAGES={
    ['山本寺愛恵','onmy',1,10,9,0,{set:'u',boss:1,ret:1,lvp:4,hpm:2}],['式神','shiki',1,9,8,0,{noflag:1}],['式神','shiki',1,11,8,0,{noflag:1}],['式神','shiki',1,8,9,0,{noflag:1}],['式神','shiki',1,10,7,0,{noflag:1}],['越後の侍','sam',1,11,10,0,{set:'u',sk2:['hangeki']}]]),
   win:{type:'leader',target:['山本寺愛恵']},cond:()=>'霧の夜（1561年・武田編）　勝利：山本寺愛恵を退ける ／ 敗北：武田信玄の討死',
   wt:()=>'霧が晴れた。陰陽師の姿は、もうない。',lt:()=>'卦のとおりになった…'},
+ karasawa:{id:'karasawa',campaign:1,plv:5,elv:2,name:'唐沢山城の救援',year:'1563年',map:MAP_KARA,col:['#3a78c9','#6b6a2a'],mon:['毘','鱗'],rot:0,
+  roster:RS([['上杉謙信','sam',0,10,10,3,{ld:1,set:'u',look:'kenshin',hpm:1.3}],['山本寺愛恵','onmy',0,11,11,3,TU],['村上義清','sam',0,9,10,3,{set:'u',look:'yoshikiyo'}],['甘粕景持','ash',0,10,9,3,TU],['柿崎景家','bus',0,9,11,3,{set:'u',sk2:['tackle']}],['鬼小島弥太郎','oni',0,11,10,3,TU],['軒猿','nin',0,10,11,3,TU],['藤七','arc',0,11,9,3,{ret:1}],
+   ['北条の侍大将','sam',1,3,3,1,{set:'t',acc:'kote',loot:1,sk2:['hangeki']}],['北条の槍足軽','ash',1,5,5,1,{set:'t',sk2:['tackle']}],['北条の槍足軽','ash',1,6,4,1,TT],['北条の槍足軽','ash',1,4,6,1,TT],['北条の弓足軽','arc',1,2,4,1,{set:'t',sk2:['toya']}],['北条の弓足軽','arc',1,4,2,1,TT],['北条の鉄砲足軽','gun',1,7,7,1,TT],['風魔の忍び','nin',1,6,6,1,{set:'t',sk2:['kagenui','utsusemi','mikiri'],acc:'waraji',loot:1}]]),
+  win:{type:'reach',who:'上杉謙信',goal:[1,1],label:'唐沢山城'},cond:()=>'唐沢山城の救援（1563年・上杉編 第二部）　勝利：上杉謙信が唐沢山城にたどり着く ／ 敗北：上杉謙信の討死',
+  wt:()=>'謙信は北条の囲みを抜け、城に入った。',lt:()=>'囲みは破れなかった…'},
+ tedori:{id:'tedori',campaign:1,plv:6,elv:3,night:1,name:'手取川の戦い',year:'1577年',map:MAP_TED,col:['#3a78c9','#8a6a20'],mon:['毘','木'],rot:0,
+  roster:RS([['上杉謙信','sam',0,10,5,2,{ld:1,set:'u',look:'kenshin',hpm:1.3}],['山本寺愛恵','onmy',0,11,6,2,TU],['上杉景勝','sam',0,10,6,2,{set:'u',plv:5}],['山本寺定長','sam',0,9,4,2,{set:'u',plv:5,sk2:['kabuto']}],['甘粕景持','ash',0,9,6,2,TU],['鬼小島弥太郎','oni',0,10,4,2,TU],['軒猿','nin',0,9,7,2,TU],['藤七','arc',0,11,4,2,{ret:1}],
+   ['柴田勝家','bus',1,1,6,0,{ld:1,set:'t',ret:1,lvp:2,sk2:['hangeki','tackle'],acc:'oosode',loot:1}],['織田の鉄砲足軽','gun',1,2,4,0,TT],['織田の鉄砲足軽','gun',1,2,8,0,TT],['織田の鉄砲足軽','gun',1,1,4,0,TT],['織田の槍足軽','ash',1,3,4,0,{set:'t',sk2:['yaribusuma']}],['織田の槍足軽','ash',1,3,6,0,{set:'t',sk2:['kuzushi']}],['織田の槍足軽','ash',1,3,8,0,TT],['織田の侍','sam',1,2,6,0,{set:'t',sk2:['ashibarai']}]]),
+  win:{type:'leader',target:['柴田勝家']},cond:()=>'手取川の戦い（1577年・上杉編 第二部）　勝利：織田の総大将・柴田勝家を退ける ／ 敗北：上杉謙信の討死',
+  wt:()=>'織田勢は、増水した手取川へ追い落とされた。',lt:()=>'夜討ちは失敗した…'},
+ otate:{id:'otate',campaign:1,plv:6,elv:2,name:'御館の乱',year:'1579年',map:MAP_OTA,col:['#3a78c9','#7a3a6a'],mon:['毘','虎'],rot:0,
+  roster:RS([['上杉景勝','sam',0,10,10,3,{ld:1,set:'u',plv:6,hpm:1.3}],['直江兼続','sam',0,11,10,3,{set:'u',plv:5,sk2:['heishu']}],['山本寺景長','sam',0,9,10,3,{set:'u',plv:4}],['山本寺愛恵','onmy',0,11,11,3,TU],['甘粕景持','ash',0,10,9,3,TU],['鬼小島弥太郎','oni',0,9,11,3,TU],['軒猿','nin',0,11,9,3,TU],['藤七','arc',0,8,11,3,{ret:1}],
+   ['上杉景虎','sam',1,3,3,1,{ld:1,set:'u',ret:1,lvp:1,hpm:1.4,sk2:['hangeki','kabuto']}],['山本寺定長','sam',1,4,4,1,{set:'u',ret:1,lvp:1,sk2:['kabuto']}],['景虎方の侍','sam',1,2,5,1,{set:'u',sk2:['ashibarai']}],['景虎方の槍足軽','ash',1,3,6,1,{set:'u',sk2:['tackle']}],['景虎方の槍足軽','ash',1,4,6,1,TU],['景虎方の弓足軽','arc',1,5,2,1,{set:'u',sk2:['toseki']}],['北条の援兵','sam',1,8,2,1,{set:'t',acc:'jinbaori',loot:1}],['北条の援兵','ash',1,9,3,1,TT],['風魔の忍び','nin',1,7,1,1,{set:'t',sk2:['kagenui','utsusemi']}]]),
+  win:{type:'leader',target:['上杉景虎']},cond:()=>'御館の乱（1579年・上杉編 第二部）　勝利：御館の上杉景虎を退ける ／ 敗北：上杉景勝の討死',
+  wt:()=>'御館は落ちた。景虎は城を出て、小田原を目指した。',lt:()=>'景勝の旗が倒れた…'},
+ uozu:{id:'uozu',campaign:1,plv:7,elv:4,name:'魚津城の戦い',year:'1582年',map:MAP_UOZ,col:['#3a78c9','#8a6a20'],mon:['毘','木'],rot:0,
+  roster:RS([['中条景泰','sam',0,5,5,0,{ld:1,set:'u',plv:7,hpm:1.3}],['山本寺景長','sam',0,5,6,0,{set:'u',plv:5}],['竹俣慶綱','ash',0,4,5,0,{set:'u',plv:6}],['吉江宗信','arc',0,7,5,0,{set:'u',plv:6}],['山本寺愛恵','onmy',0,6,5,0,TU],['鬼小島弥太郎','oni',0,6,6,0,TU],['軒猿','nin',0,7,7,0,TU],['藤七','arc',0,4,7,0,{ret:1}],
+   ['柴田勝家','bus',1,5,0,1,{ld:1,set:'t',lvp:2,sk2:['hangeki','tackle']}],['佐々成政','sam',1,8,1,1,{set:'t',lvp:1,sk2:['kabuto'],acc:'meiba',loot:1}],['前田利家','ash',1,2,1,1,{set:'t',lvp:1,sk2:['yaribusuma','tackle']}],['織田の鉄砲足軽','gun',1,4,1,1,TT],['織田の鉄砲足軽','gun',1,6,1,1,TT],['織田の槍足軽','ash',1,1,4,1,TT],['織田の槍足軽','ash',1,10,5,1,{set:'t',sk2:['kuzushi']}],['織田の侍','sam',1,11,7,1,{set:'t',sk2:['hangeki']}],['織田の弓足軽','arc',1,0,6,1,{set:'t',sk2:['toya']}]]),
+  win:{type:'hold',turns:7,goal:[5,5],label:'本丸'},cond:()=>'魚津城の戦い（1582年・上杉編 第二部）　勝利：7ターン目の終わりまで本丸を守る ／ 敗北：中条景泰の討死・敵が本丸に入る',
+  wt:()=>'本丸は、まだ落ちていない。',lt:()=>'本丸に、織田の旗が立った…'},
  honjin_t:{id:'honjin_t',campaign:1,name:'八幡原　本陣',year:'1561年',map:MAP_HB,col:['#b3263b','#3a78c9'],mon:['風','毘'],rot:0,
   roster:RS([['武田信玄','bus',0,1,1,1,{ld:1,set:'t',look:'shingen',hpm:1.6}],['武田の旗本','sam',0,2,1,1,TT],['武田の旗本','sam',0,2,2,1,TT],['武田の槍足軽','ash',0,1,2,2,TT],['武田の鉄砲足軽','gun',0,0,2,2,TT],
    ['上杉謙信','sam',1,9,9,0,{set:'u',look:'kenshin'}],['甘粕景持','ash',1,8,8,0,TU],['色部勝長','arc',1,10,8,0,TU],['軒猿','nin',1,9,7,0,TU],['越後の槍足軽','ash',1,7,9,0,TU],['柿崎景家','bus',1,6,9,0,{set:'u',sk2:['tackle']}],['山本寺愛恵','onmy',1,8,9,0,{set:'u',ret:1}]]),
@@ -788,6 +813,94 @@ const SCENES={
   ['弥吉','そうか。……なら、いい'],
   ['*','弥吉は、それきり何も言わなかった。'],
   ['*','※武田信繁はこの戦いで討死しました。誰が討ったかには諸説あり、この場面はそのうちの一説をもとにした創作です。']],
+ v1_pre:[['@','1563年 2月','唐沢山城の救援','上杉編 第二部　下野国・唐沢山'],
+  ['*','川中島から二年。上杉謙信は関東へ兵を出していた。上杉方の唐沢山城が、北条の大軍に囲まれたという。'],
+  ['伝令','城の囲みは厚く、とても近づけませぬ！'],
+  ['上杉謙信','ならば、抜けるまでだ'],
+  ['村上義清','御屋形様、本気か。手勢はわずかぞ'],
+  ['山本寺愛恵','卦は「虎、千の中を行く」。……御屋形様が先頭なら、矢のほうがよけて通りましょう'],
+  ['柿崎景家','先生がそう言うなら、わしは御屋形様の背中を守る'],
+  ['*','上杉編 第二部です。レベル・覚えた技・装備・兵種は、上杉編からそのまま引き継いでいます。敵も強くなっています。'],
+  ['*','謙信が左上の唐沢山城まで駆け抜ければ勝利です。北条には、風魔の忍びもまじっています。'],
+  ['*','※謙信がわずかな手勢で北条の囲みを破り、唐沢山城に入ったという話は、軍記物で有名な逸話です。このころの謙信は上杉政虎・輝虎と名乗っていましたが、ゲームでは謙信で通します。'],
+  ['*','勝利条件：上杉謙信が左上の唐沢山城にたどり着く<br>敗北条件：上杉謙信の討死']],
+ v1_post:[['*','北条の兵たちは、ひと固まりになって囲みを抜けていく白い頭巾の武者を、ただ見送るしかなかったという。'],
+  ['@','1564年 夏','春日山城','越後国'],
+  ['*','この年の夏、宇佐美定満が亡くなった。景勝の父・長尾政景も一緒だった。幼い景勝は、叔父の謙信のもとで育てられることになった。'],
+  ['山本寺愛恵','……宇佐美殿が前に言われたのです。「先生、御屋形様の卦だけは、外さんでくだされ」と'],
+  ['上杉謙信','先生の卦は、外れたことがない'],
+  ['山本寺愛恵','ええ。……だから、恐ろしいのです'],
+  ['*','※宇佐美定満は1564年、長尾政景とともに野尻池で溺死したと伝わります。']],
+ v2_pre:[['@','1573年 正月','根知城','越後国'],
+  ['*','村上義清は、越後の根知城で静かに息を引き取った。'],
+  ['藤七','殿……'],
+  ['山本寺愛恵','藤七殿。殿は最後に、葛尾の方角を聞かれましたよ。わしが「南西にござる」と答えたら、「そうか」とだけ'],
+  ['*','※村上義清は1573年に越後で亡くなったと伝わります。'],
+  ['@','1577年 9月','手取川','加賀国'],
+  ['*','謙信は北陸へ兵を進めた。織田信長が送り出した柴田勝家の大軍が、手取川を渡ってくる。'],
+  ['軒猿','御屋形様！ 織田の羽柴秀吉が、勝家と仲違いして陣を払ったよし！'],
+  ['上杉謙信','残ったのは勝家か。……今夜、川を背にした敵を討つ'],
+  ['上杉景勝','叔父上、わたしにも一隊を'],
+  ['上杉謙信','景勝。前に出すぎるな。お前が生きていることが、この家の次の戦だ'],
+  ['山本寺定長','若殿は、この山本寺がお守りします'],
+  ['山本寺愛恵','（定長殿は、わしの縁者。……この方の卦だけは、どうにも曇って見える）'],
+  ['*','夜の戦いです。柴田勝家を退ければ勝利です。織田は鉄砲を多く持っています。盾武者の竹束や、忍びの空蝉が役に立ちます。'],
+  ['*','※手取川の戦いでは上杉軍が織田軍を破り、増水した川で多くの織田兵が溺れたと伝わります。戦いのくわしい様子には諸説あります。'],
+  ['*','勝利条件：柴田勝家を退ける<br>敗北条件：上杉謙信の討死']],
+ v2_post:[['*','織田勢は、増水した手取川に追い落とされた。'],
+  ['*','このあと、「上杉に逢うては織田も手取川」と、織田の負けをからかう落首（皮肉の歌）がはやったと伝わる。'],
+  ['@','1578年 3月','春日山城','越後国'],
+  ['*','翌年の春。次の出陣の支度のさなか、謙信は城で倒れ、そのまま目を覚まさなかった。'],
+  ['山本寺愛恵','……星が、一つ落ちました'],
+  ['上杉景勝','叔父上は、跡継ぎをはっきり決めておられなかった'],
+  ['*','景勝のそばに、二十歳前の若い家臣がいた。樋口与六。のちの直江兼続である。'],
+  ['直江兼続','殿、本丸を押さえましょう。迷えば、家が二つに割れます'],
+  ['*','※謙信は1578年に急死し、養子の景勝と景虎が家督を争いました（御館の乱）。兼続はこのころ樋口与六と名乗っていましたが、ゲームでは直江兼続で通します。']],
+ v3_pre:[['@','1579年 3月','御館','越後国・府中'],
+  ['*','上杉の家は二つに割れた。北条から養子に来た上杉景虎は、前の関東管領・上杉憲政の館「御館」に立てこもった。'],
+  ['軒猿','殿、御館の中に、山本寺定長様の旗が！'],
+  ['山本寺景長','……定長殿が、景虎様に。山本寺の家は、ここで割れるのか'],
+  ['山本寺愛恵','景長殿。わしも山本寺の端くれとして申す。家が割れても、名は残せる。残すのは、生き残った側の仕事です'],
+  ['直江兼続','先生、景虎様の卦は'],
+  ['山本寺愛恵','……西の空に、帰り道のない星。見たくない卦でござる'],
+  ['上杉景勝','門を開けよ。景虎殿は、討たずに済むなら討つな'],
+  ['*','御館の塀は高く、跳躍の低い者は登れません。下の門から入るか、身軽な者に越えさせましょう。'],
+  ['*','※山本寺定長は御館の乱で景虎方につき、敗れて行方をくらましたと伝わります。景長がその跡を継ぎました。'],
+  ['*','勝利条件：上杉景虎を退ける<br>敗北条件：上杉景勝の討死']],
+ v3_post:[['*','御館は落ちた。景虎は実家の小田原を目指して落ちのびたが、途中の鮫ヶ尾城で自ら命を絶った。'],
+  ['上杉景勝','……兄弟で、なぜこうなった'],
+  ['直江兼続','殿。泣くのは、家を守り抜いてからにいたしましょう'],
+  ['*','定長は行方をくらまし、山本寺の家は景長が継いだ。'],
+  ['*','※兼続は1581年に直江家を継ぎ、直江兼続となります。']],
+ v4_pre:[['@','1582年 4月','魚津城','越中国'],
+  ['*','三年後。織田の柴田勝家が、大軍で越中の魚津城を囲んだ。城を守る上杉の将は十二人、兵はわずか。'],
+  ['*','景勝も救いに来たが、越後の背後にも織田が迫り、兵を返すしかなかった。'],
+  ['中条景泰','殿から文が来た。「城を開いて降ってもよい」と'],
+  ['山本寺景長','開けば、上杉の名に傷がつきまする'],
+  ['鬼小島弥太郎','わしは、もう歳じゃ。最後に暴れられる場所があって、ありがたい'],
+  ['山本寺愛恵','景長殿。わしの卦では、あと数日で、西の空に大きな星が落ちる。そこまで持てば、あるいは'],
+  ['中条景泰','数日か。……持たせてみせよう'],
+  ['*','7ターン目の終わりまで、本丸を守り抜けば勝利です。織田の鉄砲は数が多い。盾武者や空蝉が頼りです。'],
+  ['*','勝利条件：7ターン目の終わりまで本丸を守る<br>敗北条件：中条景泰の討死・敵が本丸に入る']],
+ v4_post:[['@','1582年 6月3日','魚津城','本丸'],
+  ['*','城は、まだ落ちていなかった。しかし、矢も弾も兵糧も、尽きていた。'],
+  ['中条景泰','名を書け。首を見ても、誰のものか分かるように'],
+  ['*','十二人の将は、板の札に自分の名を書き、耳に穴をあけて結びつけた。'],
+  ['山本寺景長','先生。これを'],
+  ['*','景長は、幼い子を愛恵に預けた。'],
+  ['山本寺景長','山本寺の名は、この子に残してくだされ。先生なら、どの道を抜ければよいか分かるはず'],
+  ['山本寺愛恵','……卦を、外させてはくださらんのか'],
+  ['山本寺景長','先生の卦は、外れたことがないのでしょう'],
+  ['*','その日、十二人の将は腹を切り、城は落ちた。'],
+  ['*','前の日、京の本能寺で、織田信長が討たれていた。その知らせが北陸に届いたのは、すべてが終わったあとだった。'],
+  ['*','※魚津城の十二将は、名を書いた札を耳に結んで切腹したと伝わります。落城は本能寺の変の翌日でした。']],
+ v_end:[['@','のちの世','林泉寺','越後国・春日山'],
+  ['*','謙信が幼いころに学んだ林泉寺に、ひとりの若い僧がいた。'],
+  ['*','年老いた陰陽師がときどき訪ねてきては、星の話をして帰っていった。'],
+  ['山本寺愛恵','……あの年、西に落ちた星はな、信長公じゃった。一日、遅かった'],
+  ['*','若い僧は、黙って手を合わせた。'],
+  ['*','※山本寺景長の遺児は、のちに出家して林泉寺の住職（渓厳曹雪）になったと伝わります。山本寺愛恵はこのゲームの架空の人物です。'],
+  ['@','','— 終 —','上杉編 第二部']],
  u_end:[['@','秋','弥吉の家','信濃国・葛尾の村'],
   ['*','戦が終わって、藤七は葛尾の村を訪ねた。'],
   ['弥吉の母','……おかえり'],
@@ -817,11 +930,11 @@ function talk(lines){return new Promise(res=>{let i=0,done=false;const T=$('#tal
   else{C.classList.remove('on');B.className='tbox on';B.style.borderTopColor=spkCol(l[0]);B.classList.toggle('has-big',!!PORT[l[0]]);B.innerHTML=`${PORT[l[0]]?`<img class="big" src="${PORT[l[0]]}" alt="">`:''}<div class="who">${porH(l[0],'tp')}<b>${l[0]}</b></div><p>「${l[1]}」</p><span class="nx">▼</span>`}};
  T.onclick=()=>{if(!T.busy)step()};$('#tskip').onclick=e=>{e.stopPropagation();i=lines.length;step()};step()})}
 const SKEY='sengoku-t-story-v1';
-function normSV(v){v.job=v.job||{};v.jobOK=v.jobOK||{};v.unl=v.unl||[];v.lvs=v.lvs||{};v.learn=v.learn||{};v.inv=v.inv||[];v.eq=v.eq||{};v.got=v.got||[];return v}
+function normSV(v){v.lvs=v.lvs||{};v.learn=v.learn||{};for(const[a,b]of[['上杉謙信','長尾景虎']]){const A=v.lvs[a],B=v.lvs[b];if(B&&(!A||B.lv>A.lv))v.lvs[a]={...B};if(v.learn[b]){const s=v.learn[a]||(v.learn[a]=[]);for(const k of v.learn[b])if(!s.includes(k))s.push(k)}}v.job=v.job||{};v.jobOK=v.jobOK||{};v.unl=v.unl||[];v.lvs=v.lvs||{};v.learn=v.learn||{};v.inv=v.inv||[];v.eq=v.eq||{};v.got=v.got||[];return v}
 const loadSave=()=>{try{const s=JSON.parse(localStorage.getItem(SKEY));return s&&s.v===1?s:null}catch(_){return null}};
 const putSave=s=>{try{localStorage.setItem(SKEY,JSON.stringify(s))}catch(_){}};
 const COMMON=[['scene','s1pre'],['battle','uedahara'],['scene','s1post'],['scene','s2pre'],['battle','toishi'],['scene','s2post'],['scene','inter'],['route']];
-const ROUTE={takeda:[['scene','t_pre'],['battle','sorajiro'],['scene','t_post'],['scene','t2_pre'],['battle','hachiman_t'],['scene','t2_post'],['scene','t3_pre'],['battle','araijo_t'],['scene','t3_post'],['scene','t6_pre'],['battle','asahi_t'],['scene','t6_post'],['scene','t7_pre'],['battle','katsurayama_t'],['scene','t7_post'],['scene','t4_pre'],['battle','hachimanbara_t'],['scene','t4_post'],['scene','t5_pre'],['battle','honjin_t'],['scene','t5_post'],['scene','t8_pre'],['battle','kiri_t'],['scene','t8_post'],['scene','t_end'],['end']],uesugi:[['scene','u_pre'],['battle','echigo'],['scene','u_post'],['scene','u2_pre'],['battle','hachiman_u'],['scene','u2_post'],['scene','u3_pre'],['battle','araijo_u'],['scene','u3_post'],['scene','u6_pre'],['battle','saigawa_u'],['scene','u6_post'],['scene','u7_pre'],['battle','uenohara_u'],['scene','u7_post'],['scene','u4_pre'],['battle','hachimanbara_u'],['scene','u4_post'],['scene','u5_pre'],['battle','honjin_u'],['scene','u5_post'],['scene','u_end'],['end']]};
+const ROUTE={takeda:[['scene','t_pre'],['battle','sorajiro'],['scene','t_post'],['scene','t2_pre'],['battle','hachiman_t'],['scene','t2_post'],['scene','t3_pre'],['battle','araijo_t'],['scene','t3_post'],['scene','t6_pre'],['battle','asahi_t'],['scene','t6_post'],['scene','t7_pre'],['battle','katsurayama_t'],['scene','t7_post'],['scene','t4_pre'],['battle','hachimanbara_t'],['scene','t4_post'],['scene','t5_pre'],['battle','honjin_t'],['scene','t5_post'],['scene','t8_pre'],['battle','kiri_t'],['scene','t8_post'],['scene','t_end'],['end']],uesugi:[['scene','u_pre'],['battle','echigo'],['scene','u_post'],['scene','u2_pre'],['battle','hachiman_u'],['scene','u2_post'],['scene','u3_pre'],['battle','araijo_u'],['scene','u3_post'],['scene','u6_pre'],['battle','saigawa_u'],['scene','u6_post'],['scene','u7_pre'],['battle','uenohara_u'],['scene','u7_post'],['scene','u4_pre'],['battle','hachimanbara_u'],['scene','u4_post'],['scene','u5_pre'],['battle','honjin_u'],['scene','u5_post'],['scene','u_end'],['end']],uesugi2:[['scene','v1_pre'],['battle','karasawa'],['scene','v1_post'],['scene','v2_pre'],['battle','tedori'],['scene','v2_post'],['scene','v3_pre'],['battle','otate'],['scene','v3_post'],['scene','v4_pre'],['battle','uozu'],['scene','v4_post'],['scene','v_end'],['end']]};
 let SV=null,storyG=0,winCB=null,routeCB=null;
 async function story(){const my=++storyG;
  while(my===storyG){const st=(SV.route?ROUTE[SV.route]:COMMON)[SV.pos];
@@ -831,7 +944,7 @@ async function story(){const my=++storyG;
   else if(st[0]==='end'){SV.done[SV.route]=1;SV.route=null;SV.pos=COMMON.length-1;putSave(SV);continue}
   if(my!==storyG)return;SV.pos++;putSave(SV)}
 }
-function routeSel(){show('routeScr');for(const r of ['takeda','uesugi'])$(`[data-route="${r}"] .done`).style.display=SV.done[r]?'':'none'}
+function routeSel(){show('routeScr');for(const r of ['takeda','uesugi','uesugi2'])$(`[data-route="${r}"] .done`).style.display=SV.done[r]?'':'none';$('[data-route="uesugi2"]').style.display=SV.done.uesugi?'':'none'}
 $('#routeScr').addEventListener('click',e=>{const b=e.target.closest('[data-route]');if(b&&routeCB){const cb=routeCB;routeCB=null;cb(b.dataset.route)}});
 function showTitle(){gid++;storyG++;over=false;$('#over').classList.remove('on');$('#talk').classList.remove('on');const t=$('#title');t.style.display='';t.classList.remove('off');$('#contStory').disabled=!loadSave()}
 function hideTitle(){$('#title').classList.add('off');setTimeout(()=>$('#title').style.display='none',550)}
