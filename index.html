@@ -229,6 +229,7 @@ const SK={fire:{n:'火計',mp:12,r:[1,4]},heal:{n:'加持祈祷',mp:8,r:[0,3]},k
  mikiri:{n:'見切り',passive:1,cls:['nin','jut'],ds:'正面からの刀や槍を70%でかわす（側面・背後・術はかわせない）'},
  hyoi:{n:'憑依',mp:0,r:[1,1],ds:'隣の敵の体を奪う。自分の魂がその体に移り、兵種と体が入れ替わる（ずっとそのまま）。使うと憑依の刀は消える'},
  kanyu:{n:'勧誘',mp:0,r:[1,2],ds:'行脚で出会った武将を仲間に誘う。相手が弱っているほど成功しやすい'},
+ teppogaeshi:{n:'鉄砲返し',passive:1,cls:['tate','bus'],ds:'盾で弾や矢や石を跳ね返す。飛び道具を40%で受け止め、撃ってきた相手に、その相手自身の威力で返す（0.8倍）'},
  shinku:{n:'真空斬り',mp:4,r:[1,3],cls:['sam','ken'],m:.9,line:3,ds:'刀を振り抜き、真空の刃を飛ばす。前方まっすぐ3マスの敵すべてを斬る（0.9倍）'},
  tsubame:{n:'燕返し',mp:5,r:[1,1],cls:['sam','ken','nin'],m:1.7,flash:1,ds:'目にも止まらぬ返し斬り（1.7倍）'},
  mujin:{n:'無尽突き',mp:5,r:[1,2],cls:['ash','tate'],m:1.6,flash:1,ds:'槍を嵐のように突き込む（1.6倍）'},
@@ -317,7 +318,7 @@ function prep(){phase='prep';cur=null;show('prepScr');
 const es=U.filter(u=>u.team===PT&&u.esc),story=mode==='story'&&SV;if(story){normSV(SV);let ch=0;for(const u of U)if(u.team===PT&&u.job)for(const k of JOBS)if(k!==u.c0&&meets(u,k)){const a=SV.jobOK[u.name]||(SV.jobOK[u.name]=[]);if(!a.includes(k)){a.push(k);ch=1}}if(ch)putSave(SV)}
  {const en=U.filter(u=>u.team!==PT);let h='';
   if(story){const CN={sam:'侍',bus:'鎧武者',ash:'槍足軽',arc:'弓足軽',gun:'鉄砲足軽',nin:'忍び',ken:'剣豪',tate:'盾武者',oni:'鬼武者',jut:'忍術使い'};
-   const ks=[];for(const e of en)for(const k of e.sk)if(SK[k].cls)ks.push(k==='yatsukami'?`${SK[k].n}（${SK[k].ds}。${SK[k].how}。「${e.name}」が使ってくる）`:(k==='utsusemi'||k==='mikiri')?`${SK[k].n}（${SK[k].ds}。「${e.name}」に攻撃をかわされる：${SK[k].cls.map(c=>CN[c]).join('・')}）`:k==='nagekaeshi'?`${SK[k].n}（${SK[k].ds}。「${e.name}」に投げ返されて生き残る：${SK[k].cls.map(c=>CN[c]).join('・')}）`:`${SK[k].n}（${SK[k].ds}。「${e.name}」の技を、${SK[k].cls.map(c=>CN[c]).join('・')}が受けて生き残る）`);
+   const ks=[];for(const e of en)for(const k of e.sk)if(SK[k].cls)ks.push(k==='teppogaeshi'?`${SK[k].n}（${SK[k].ds}。盾武者・鎧武者が、弓・鉄砲・投石を3回受けて生き残ると覚える）`:k==='yatsukami'?`${SK[k].n}（${SK[k].ds}。${SK[k].how}。「${e.name}」が使ってくる）`:(k==='utsusemi'||k==='mikiri')?`${SK[k].n}（${SK[k].ds}。「${e.name}」に攻撃をかわされる：${SK[k].cls.map(c=>CN[c]).join('・')}）`:k==='nagekaeshi'?`${SK[k].n}（${SK[k].ds}。「${e.name}」に投げ返されて生き残る：${SK[k].cls.map(c=>CN[c]).join('・')}）`:`${SK[k].n}（${SK[k].ds}。「${e.name}」の技を、${SK[k].cls.map(c=>CN[c]).join('・')}が受けて生き残る）`);
    if(ks.length)h+=`<div><b>この合戦で覚えられる技</b>　${ks.join('<br>')}</div>`;
    const ls=en.filter(u=>u.loot&&u.acc).map(u=>`${ACC[u.acc].n}（${accDs(u.acc)}。「${u.name}」を倒す、または忍びの「盗む」）${SV.got.includes((SV.ng?'ng'+SV.ng+':':'')+ST.id+':'+u.rid+':'+u.acc)?'　入手済み':''}`);
    if(ls.length)h+=`<div><b>入手できる装備</b>　${ls.join('<br>')}</div>`}
@@ -346,6 +347,7 @@ function skHow(k){const S=SK[k],out=[];const jobs=Object.keys(JOBSK).filter(j=>J
  if(CHAR_SK[k])out.push(CHAR_SK[k]);
  if(S.cls){const who=S.cls.map(c=>CNA[c]).join('・');
   if(S.flash)out.push('閃く：'+who+'が敵を攻撃しているとき、まれに閃く（強い敵ほど閃きやすい）');
+  else if(k==='teppogaeshi')out.push('受けて覚える：'+who+'が、一つの合戦で弓・鉄砲・投石を3回受けて生き残る');
   else if(k==='yatsukami')out.push('受けて覚える：'+who+'が、一つの合戦で矢や石を2回受けて生き残る');
   else if(k==='utsusemi'||k==='mikiri')out.push('見て覚える：'+who+'が、この技を持つ敵に攻撃をかわされる');
   else if(k==='nagekaeshi')out.push('受けて覚える：'+who+'が、敵に投げ返されて生き残る');
@@ -373,7 +375,7 @@ const PROV=[
  {id:'kii',n:'紀伊',who:'雑賀孫市',c:'gun',sk2:['toseki','yatsukami'],base:15,tier:3,map:'B',g:[['雑賀の鉄砲足軽','gun'],['雑賀の鉄砲足軽','gun'],['雑賀の鉄砲足軽','gun'],['雑賀の槍足軽','ash']],ds:'鉄砲集団・雑賀衆の頭目。'},
  {id:'kaga',n:'加賀',who:'前田慶次',c:'oni',sk2:['tackle','hangeki'],base:10,tier:3,map:'C',g:[['前田の侍','sam'],['前田の槍足軽','ash'],['前田の槍足軽','ash']],ds:'天下一の傾奇者。のちに直江兼続と親しくなったと伝わる。'},
  {id:'mikawa',n:'三河',who:'本多忠勝',c:'ash',sk2:['yaribusuma','hangeki','mikiri','tackle'],base:8,tier:4,map:'D',g:[['徳川の槍足軽','ash'],['徳川の鉄砲足軽','gun'],['徳川の侍','sam'],['徳川の侍','sam']],ds:'生涯の戦で傷を負わなかったという徳川の猛将。名槍・蜻蛉切の使い手。'},
- {id:'satsuma',n:'薩摩',who:'島津義弘',c:'sam',sk2:['hangeki','tackle','kabuto','kuruma'],base:8,tier:4,map:'B',g:[['島津の鉄砲足軽','gun'],['島津の鉄砲足軽','gun'],['島津の侍','sam'],['島津の侍','sam']],ds:'「鬼島津」。関ヶ原で敵中を突破して退いた猛将。'}];
+ {id:'satsuma',n:'薩摩',who:'島津義弘',c:'sam',sk2:['hangeki','tackle','kabuto','kuruma','teppogaeshi'],base:8,tier:4,map:'B',g:[['島津の鉄砲足軽','gun'],['島津の鉄砲足軽','gun'],['島津の侍','sam'],['島津の侍','sam']],ds:'「鬼島津」。関ヶ原で敵中を突破して退いた猛将。'}];
 const PSLOT=[[5,10],[6,10],[4,10],[7,10],[5,11],[6,11]],GSLOT=[[4,2],[6,2],[3,3],[7,3],[5,3]];
 let CAND=null;function candMap(){if(CAND)return CAND;CAND={};for(const k in STAGES){const S=STAGES[k];if(!S.campaign)continue;for(const o of S.roster)if(o.t===0&&!o.esc&&!generic(o.n)&&!CAND[o.n])CAND[o.n]={c:o.c,look:o.look,set:o.set}}return CAND}
 function tourCands(){normSV(SV);const C=candMap(),out=[];for(const n in SV.lvs)if(C[n]&&!SV.dead.includes(n))out.push({n,...C[n],lv:SV.lvs[n].lv});for(const n in SV.rec)if(!SV.dead.includes(n)&&!out.some(v=>v.n===n))out.push({n,c:SV.rec[n].c,set:'t',lv:(SV.lvs[n]||{lv:2}).lv,rec:1});return out.sort((a,b)=>b.lv-a.lv)}
@@ -397,7 +399,7 @@ $('#tourBtn').onclick=()=>{SV=loadSave();if(!SV)return;normSV(SV);storyG++;hideT
 function recChance(u,t){return Math.max(5,Math.min(95,Math.round((tourP?tourP.base:10)+70*(1-t.hp/t.mhp)+3*(u.lv-t.lv)+(t.bind?10:0))))}
 
 const BOSSES=[['板垣信方','sam',['tackle','hangeki'],'kagami'],['山本勘助','onm',['heishu'],'uchiwa'],['武田信繁','sam',['kabuto','hangeki','mikiri'],'raikiri'],['加藤段蔵','jut',['utsusemi','mikiri','dongyu'],'kongo'],['上泉信綱','ken',['hangeki','mikiri'],'muramasa'],['武田信玄','bus',['heishu','hangeki','kabuto'],'ooyoroi'],['柴田勝家','bus',['tackle','hangeki','kanabo'],'hyotan'],['上杉謙信','sam',['kuruma','hangeki','mikiri','utsusemi'],'tenka']];
-const GPOOL=[['亡者の侍','sam',['ashibarai','kabuto','hangeki','tackle','shinku']],['亡者の槍足軽','ash',['kuzushi','yaribusuma','toseki','tackle']],['亡者の弓足軽','arc',['toya','toseki','yatsukami']],['亡者の鉄砲足軽','gun',['toseki']],['亡者の忍び','nin',['kagenui','utsusemi','mikiri','ashibarai']],['亡者の僧兵','sou',[]],['亡者の鬼武者','oni',['gyoso','tackle']],['亡者の盾武者','tate',[]],['亡者の術者','jut',['dongyu']]];
+const GPOOL=[['亡者の侍','sam',['ashibarai','kabuto','hangeki','tackle','shinku']],['亡者の槍足軽','ash',['kuzushi','yaribusuma','toseki','tackle']],['亡者の弓足軽','arc',['toya','toseki','yatsukami']],['亡者の鉄砲足軽','gun',['toseki']],['亡者の忍び','nin',['kagenui','utsusemi','mikiri','ashibarai']],['亡者の僧兵','sou',[]],['亡者の鬼武者','oni',['gyoso','tackle']],['亡者の盾武者','tate',['teppogaeshi']],['亡者の術者','jut',['dongyu']]];
 for(const[n]of BOSSES)if(PORT[n])PORT[n+'の亡霊']=PORT[n];
 let abyF=1;
 function abyssScr(){mode='story';tourP=null;show('tourScr');normSV(SV);$('#tourH').textContent='黄泉の城';$('#tourSp').textContent='死者がさまよう城。一階ごとに敵が強くなり、五階ごとに名だたる武将の亡霊が待つ。亡霊は珍しい装備を持っている。討死しても戻らないことはない。到達した五の倍数の階から、いつでも挑み直せる。';
@@ -420,7 +422,7 @@ $('#tourList').addEventListener('click',e=>{const a=e.target.closest('[data-abf]
 let trainBack=null;
 function buildTrain(){const sid=ST.id,rec=ST.rec,ps=U.filter(u=>u.team===PT&&!u.esc).slice(0,6),eset=ps[0]&&ps[0].set==='t'?'u':'t',seed=Date.now()%9973;
  const ro=ps.map((u,i)=>({n:u.name,c:u.c0||u.c,t:0,x:PSLOT[i][0],y:PSLOT[i][1],f:0,set:u.set,look:u.look,ret:1}));
- const pool=[['腕試しの侍','sam',['ashibarai','kabuto','hangeki','shinku']],['腕試しの槍足軽','ash',['kuzushi','toseki','tackle']],['腕試しの弓足軽','arc',['toya','toseki']],['腕試しの忍び','nin',['kagenui','mikiri']],['腕試しの鎧武者','bus',['tackle']]];
+ const pool=[['腕試しの侍','sam',['ashibarai','kabuto','hangeki','shinku']],['腕試しの槍足軽','ash',['kuzushi','toseki','tackle']],['腕試しの弓足軽','arc',['toya','toseki']],['腕試しの忍び','nin',['kagenui','mikiri']],['腕試しの鎧武者','bus',['tackle','teppogaeshi']]];
  const n=Math.min(6,ps.length+(rec>12?1:0)),sl=[[5,1],...GSLOT,[2,1]];for(let i=0;i<n;i++){const g=pool[(seed+i*7)%pool.length];ro.push({n:g[0],c:g[1],t:1,x:sl[i][0],y:sl[i][1],f:2,set:eset,sk2:g[2].filter((k,j)=>((seed>>j)+i)%3===0)})}
  const id='train_'+sid;STAGES[id]={id,tour:1,train:1,campaign:1,rec,elv:rec-3,name:'修行（'+STAGES[sid].name+'に向けて）',year:'',map:TMAP[['A','B','C','D'][seed%4]],col:[TEAM[0],'#6b5a2a'],mon:[MON[0],'修'],rot:0,roster:ro,
   win:{type:'leader'},cond:()=>`修行　勝利：腕試しの相手を全て倒す ／ 敗北：味方の全滅（負けても失うものはない）`,wt:()=>'よい修行になった。',lt:()=>'まだまだ修行が足りぬ…'};return [id,sid]}
@@ -538,7 +540,7 @@ const STAGES={
   wt:()=>'御館は落ちた。景虎は城を出て、小田原を目指した。',lt:()=>'景勝の旗が倒れた…'},
  uozu:{id:'uozu',campaign:1,plv:7,elv:4,name:'魚津城の戦い',year:'1582年',map:MAP_UOZ,col:['#3a78c9','#8a6a20'],mon:['毘','木'],rot:0,
   roster:RS([['中条景泰','sam',0,5,5,0,{ld:1,set:'u',plv:7,hpm:1.3}],['山本寺景長','sam',0,5,6,0,{set:'u',plv:5}],['竹俣慶綱','ash',0,4,5,0,{set:'u',plv:6}],['吉江宗信','arc',0,7,5,0,{set:'u',plv:6}],['山本寺愛恵','onmy',0,6,5,0,TU],['鬼小島弥太郎','oni',0,6,6,0,TU],['軒猿','nin',0,7,7,0,TU],['藤七','arc',0,4,7,0,{ret:1}],
-   ['柴田勝家','bus',1,5,0,1,{ld:1,set:'t',lvp:2,sk2:['hangeki','tackle']}],['佐々成政','sam',1,8,1,1,{set:'t',lvp:1,sk2:['kabuto'],acc:'meiba',loot:1}],['前田利家','ash',1,2,1,1,{set:'t',lvp:1,sk2:['yaribusuma','tackle']}],['織田の鉄砲足軽','gun',1,4,1,1,TT],['織田の鉄砲足軽','gun',1,6,1,1,TT],['織田の槍足軽','ash',1,1,4,1,TT],['織田の槍足軽','ash',1,10,5,1,{set:'t',sk2:['kuzushi']}],['織田の侍','sam',1,11,7,1,{set:'t',sk2:['hangeki']}],['織田の弓足軽','arc',1,0,6,1,{set:'t',sk2:['toya']}]]),
+   ['柴田勝家','bus',1,5,0,1,{ld:1,set:'t',lvp:2,sk2:['hangeki','tackle','teppogaeshi']}],['佐々成政','sam',1,8,1,1,{set:'t',lvp:1,sk2:['kabuto'],acc:'meiba',loot:1}],['前田利家','ash',1,2,1,1,{set:'t',lvp:1,sk2:['yaribusuma','tackle']}],['織田の鉄砲足軽','gun',1,4,1,1,TT],['織田の鉄砲足軽','gun',1,6,1,1,TT],['織田の槍足軽','ash',1,1,4,1,TT],['織田の槍足軽','ash',1,10,5,1,{set:'t',sk2:['kuzushi']}],['織田の侍','sam',1,11,7,1,{set:'t',sk2:['hangeki']}],['織田の弓足軽','arc',1,0,6,1,{set:'t',sk2:['toya']}]]),
   win:{type:'hold',turns:7,goal:[5,5],label:'本丸'},cond:()=>'魚津城の戦い（1582年・上杉編 第二部）　勝利：7ターン目の終わりまで本丸を守る ／ 敗北：中条景泰の討死・敵が本丸に入る',
   wt:()=>'本丸は、まだ落ちていない。',lt:()=>'本丸に、織田の旗が立った…'},
  honjin_t:{id:'honjin_t',campaign:1,name:'八幡原　本陣',year:'1561年',map:MAP_HB,col:['#b3263b','#3a78c9'],mon:['風','毘'],rot:0,
@@ -1153,6 +1155,11 @@ async function perform(u,ac,tx,ty){const drilled=[];let flashed=false;{const fk=
  const shot=phys&&((ac==='atk'&&u.c==='arc')||ac==='toya'||ac==='toseki'),stone=ac==='toseki',caught=[];
  for(let t of tg){if(phys&&t.team!==u.team&&t.alive&&!t.sk.includes('kabau')){const g=alive().find(g=>g.team===t.team&&g!==t&&g!==u&&g.sk.includes('kabau')&&!g.bind&&dist(g.x,g.y,t.x,t.y)===1&&!tg.includes(g));if(g){pop(g,'かばう','#9fd8ff');pop(t,'守られた','#9fd8ff');t=g}}
   const f=forecast(u,u.x,u.y,t,ac),drill=ac!=='atk'&&!!(SK[ac]&&SK[ac].m)&&t.team===u.team&&t!==u;if(f.sh){pop(t,'白刃取り！','#ffe58a');t.f=faceTo(t.x,t.y,u.x,u.y);continue}
+  {const far2=phys&&(shot||(ac==='atk'&&u.c==='gun')||!!(SK[ac]&&SK[ac].ranged));
+   if(far2&&t!==u&&t.alive&&!t.bind&&t.sk.includes('teppogaeshi')&&Math.random()<.4){pop(t,'鉄砲返し！','#ffe58a');t.f=faceTo(t.x,t.y,u.x,u.y);await sleep(250);
+    const dr=t.team===u.team,amt=Math.max(1,Math.round(Math.max(f.amt,(u.atk*1.5-u.def*.8)*(SK[ac]&&SK[ac].m?SK[ac].m:1))*.8*(dr?.5:1)));u.hp=dr?Math.max(1,u.hp-amt):Math.max(0,u.hp-amt);u.hurt=performance.now();setTimeout(()=>pop(u,String(amt),'#fff'),150);
+    if(u.hp<=0){if(u.acc&&u.loot&&u.team!==PT&&mode==='story')addLoot(u);u.alive=false;u.dead=performance.now();setTimeout(()=>pop(u,u.ret?'退却':'討死',u.ret?'#ffd56a':'#ff8a8a'),350)}
+    if(!u.alive)break;continue}}
   if(phys&&t!==u&&t.alive&&!t.bind){const far=shot||(ac==='atk'&&u.c==='gun'),k=far&&t.sk.includes('utsusemi')?'utsusemi':(!far&&f.dn==='正面'&&t.sk.includes('mikiri')?'mikiri':null);
    if(k&&Math.random()*100<(k==='utsusemi'?80:70)){pop(t,k==='utsusemi'?'空蝉！':'見切り！','#c9f0ff');if(mode==='story'&&u.team===PT&&u.alive&&SK[k].cls.includes(u.c)&&!u.sk.includes(k)&&!RW.sk.some(v=>v[0]===u.name&&v[1]===k)){RW.sk.push([u.name,k]);toast(`${u.name}は${t.name}の動きを目で盗んだ——『${SK[k].n}』のコツをつかんだ`)}continue}}
   if(drill){f.amt=Math.max(1,Math.round(f.amt*.5));f.hit=100}
@@ -1172,6 +1179,7 @@ async function perform(u,ac,tx,ty){const drilled=[];let flashed=false;{const fk=
   if(t.ward&&t!==u&&t.team!==u.team&&f.amt>0){t.ward=0;pop(t,'方違えで避けた','#c9b8ff');continue}
   if(f.heal){t.hp=Math.min(t.mhp,t.hp+f.amt);pop(t,'+'+f.amt,'#8dffa8');continue}
   if(Math.random()*100<f.hit){t.hp=drill?Math.max(1,t.hp-f.amt):Math.max(0,t.hp-f.amt);if(drill){drilled.push(t);setTimeout(()=>pop(t,'稽古 経験+'+Math.round(10*xpm(t,u)),'#9cd8ae'),200)}t.hurt=performance.now();pop(t,f.amt+(f.dn&&f.dn!=='正面'?' '+f.dn+'!':''),f.dn==='背後'?'#ffd56a':'#fff');
+   if(phys&&(shot||(ac==='atk'&&u.c==='gun')||(SK[ac]&&SK[ac].ranged))&&t.hp>0&&t!==u&&mode==='story'&&t.team===PT&&SK.teppogaeshi.cls.includes(t.c)&&!t.sk.includes('teppogaeshi')&&!RW.sk.some(v=>v[0]===t.name&&v[1]==='teppogaeshi')){t.gunN=(t.gunN||0)+1;if(t.gunN>=3){RW.sk.push([t.name,'teppogaeshi']);toast(`${t.name}は盾の角度をつかんだ——『鉄砲返し』のコツをつかんだ`)}}
    if(shot&&t.hp>0&&t!==u&&mode==='story'&&t.team===PT&&SK.yatsukami.cls.includes(t.c)&&!t.sk.includes('yatsukami')&&!RW.sk.some(v=>v[0]===t.name&&v[1]==='yatsukami')){t.shotN=(t.shotN||0)+1;if(t.shotN>=2){RW.sk.push([t.name,'yatsukami']);toast(`${t.name}は飛んでくる${stone?'石':'矢'}を見切った——『矢掴み』のコツをつかんだ`)}}
    const S=SK[ac];if(S&&S.m&&t.hp>0){pop(t,S.n,'#ffd56a');
     if(S.cls&&mode==='story'&&t.team===PT&&t!==u&&S.cls.includes(t.c)&&!S.flash&&!t.sk.includes(ac)&&!RW.sk.some(v=>v[0]===t.name&&v[1]===ac)){RW.sk.push([t.name,ac]);toast(`${t.name}は『${S.n}』のコツをつかんだ`)}
