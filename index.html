@@ -148,9 +148,9 @@ button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
  .foot{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style></head><body>
-<div class="title" id="title"><div class="tf"><h2>戦国<br>タクティクス</h2><span class="seal">川中島の戦い</span><div class="tmenu"><button id="newStory">物語をはじめる</button><button id="contStory" class="sub2">つづきから</button><button id="ngPlus" class="sub2" style="display:none">二周目をはじめる（引き継ぎ）</button><button id="freeBattle" class="sub2">自由合戦　川中島</button><button id="tourBtn" class="sub2" style="display:none">諸国行脚（仲間探し）</button><button class="sub2" data-guide>兵種と技の説明</button></div><small>物語：村上義清の戦いから、川中島へ</small></div></div>
+<div class="title" id="title"><div class="tf"><h2>戦国<br>タクティクス</h2><span class="seal">川中島の戦い</span><div class="tmenu"><button id="newStory">物語をはじめる</button><button id="contStory" class="sub2">つづきから</button><button id="ngPlus" class="sub2" style="display:none">二周目をはじめる（引き継ぎ）</button><button id="freeBattle" class="sub2">自由合戦　川中島</button><button id="tourBtn" class="sub2" style="display:none">諸国行脚（仲間探し）</button><button id="abyssBtn" class="sub2" style="display:none">黄泉の城（エクストラ）</button><button class="sub2" data-guide>兵種と技の説明</button></div><small>物語：村上義清の戦いから、川中島へ</small></div></div>
 <div class="talk" id="talk"><div class="tbg"></div><button class="tskip" id="tskip">スキップ</button><div class="tcard" id="tcard"></div><div class="tbox" id="tbox"></div><div class="blk"></div></div>
-<section class="scr" id="tourScr" style="display:none"><h2 class="sh">諸国行脚</h2><p class="sp" id="tourSp">国を選んで名のある武将に会いに行く。弱らせてから「勧誘」すると、仲間になりやすい。仲間にした武将は、物語の合戦に「援軍」として2人まで連れて行ける。</p><div id="tourList"></div><div id="tourParty" style="display:none"></div><div class="pfoot"><button id="tourBack">タイトルへ</button><button class="sortie" id="tourGo" style="display:none">この顔ぶれで向かう</button></div></section>
+<section class="scr" id="tourScr" style="display:none"><h2 class="sh" id="tourH">諸国行脚</h2><p class="sp" id="tourSp">国を選んで名のある武将に会いに行く。弱らせてから「勧誘」すると、仲間になりやすい。仲間にした武将は、物語の合戦に「援軍」として2人まで連れて行ける。</p><div id="tourList"></div><div id="tourParty" style="display:none"></div><div class="pfoot"><button id="tourBack">タイトルへ</button><button class="sortie" id="tourGo" style="display:none">この顔ぶれで向かう</button></div></section>
 <section class="scr" id="routeScr" style="display:none"><h2 class="sh">分かれ道</h2><p class="sp">どちらの側から、この先を見届けますか。もう一方は、あとから遊べます。</p>
 <div class="sides"><button class="side s1" data-route="takeda"><span class="done">見届けた</span><span class="mon">風</span><img src="assets/p_nobushige.jpg" alt=""><span class="tx"><b>武田編</b><small>空の城</small><span class="desc">武田晴信と弟・信繁が、主のいなくなった葛尾城に入る。戻ってくる村人を、城門まで送り届けよ。</span></span></button>
 <button class="side s0" data-route="uesugi"><span class="done">見届けた</span><span class="mon">毘</span><img src="assets/p_usami.jpg" alt=""><span class="tx"><b>上杉編</b><small>越後への道</small><span class="desc">長尾景虎の命を受けた宇佐美定満が、山道の義清を迎えに行く。残された家臣と村人を、越後への出口まで連れ出せ。</span></span></button>
@@ -230,7 +230,7 @@ const SK={fire:{n:'火計',mp:12,r:[1,4]},heal:{n:'加持祈祷',mp:8,r:[0,3]},k
  heishu:{n:'兵種組み',mp:6,r:[0,0],ds:'周り2マスの味方の手番を早める（村上義清の技）'},
  kuruma:{n:'車懸り',mp:8,r:[1,1],m:1,ds:'斬りかかると、敵の隣にいる味方が次々と新手で攻めかかる（各0.6倍）'},
  teate:{n:'手当',mp:0,r:[0,1],ds:'自分か隣の味方の傷を手当てする'}};
-const ACC={kotate:{n:'小盾',d:3,w:5},hachigane:{n:'鉢金',d:1,w:1},kote:{n:'籠手',atk:2,w:3},jinbaori:{n:'陣羽織',res:4,w:2},meiba:{n:'名馬',mv:1,w:4},mamori:{n:'守り札',hp:8,w:0},waraji:{n:'早足の草鞋',jp:1,w:0},oosode:{n:'大袖',d:5,w:9}};
+const ACC={kotate:{n:'小盾',d:3,w:5},hachigane:{n:'鉢金',d:1,w:1},kote:{n:'籠手',atk:2,w:3},jinbaori:{n:'陣羽織',res:4,w:2},meiba:{n:'名馬',mv:1,w:4},mamori:{n:'守り札',hp:8,w:0},waraji:{n:'早足の草鞋',jp:1,w:0},oosode:{n:'大袖',d:5,w:9},muramasa:{n:'妖刀村正',atk:6,w:4},raikiri:{n:'雷切',atk:4,mv:1,w:3},uchiwa:{n:'天狗の羽団扇',jp:2,mv:1,w:1},kagami:{n:'八咫の鏡',d:4,res:6,w:3},ooyoroi:{n:'赤糸の大鎧',d:8,hp:12,w:12},kongo:{n:'金剛杵',res:8,hp:10,w:2},hyotan:{n:'千成瓢箪',hp:20,w:2},tenka:{n:'天下五剣',atk:8,d:2,w:5}};
 const accDs=k=>{const a=ACC[k],p=[];if(a.d)p.push('防+'+a.d);if(a.atk)p.push('攻+'+a.atk);if(a.res)p.push('魔防+'+a.res);if(a.mv)p.push('移動+'+a.mv);if(a.jp)p.push('跳躍+'+a.jp);if(a.hp)p.push('HP+'+a.hp);p.push('重'+a.w);return p.join(' ')};
 const LOOK={sam:{b:'#5a3f33',h:'kabuto',c:'#2e2a28'},bus:{b:'#7a2a24',h:'kabuto',c:'#1f1c1b'},ash:{b:'#5a5048',h:'jingasa',c:'#2e2c2a'},arc:{b:'#6b5a40',h:'band'},gun:{b:'#54504a',h:'jingasa',c:'#3a3632'},onm:{b:'#ece6d4',h:'eboshi'},sou:{b:'#d8d0be',h:'hood',c:'#ece6d8'},nin:{b:'#2a2c33',h:'mask',c:'#24262c'},vil:{b:'#8a7350',h:'band'},nob:{b:'#4a3f35',h:'band'},ken:{b:'#3b4a5a',h:'band',c:'#2a3340'},oni:{b:'#6a2420',h:'kabuto',c:'#1c1a19'},tate:{b:'#4a5560',h:'kabuto',c:'#2b3036'},onmy:{b:'#f2eee2',h:'eboshi',c:'#3a4a7a'},shiki:{b:'#f6f3ea',h:'mask',c:'#e8e2d0'},jut:{b:'#3a2f45',h:'mask',c:'#2b2433'}};
 const LOOKX={kenshin:{b:'#2a3550',h:'hood',c:'#f2efe6'},shingen:{b:'#8a1f1a',h:'kabuto',c:'#1f1c1b',mane:1}},MON=['毘','風'];
@@ -290,7 +290,7 @@ function init(id){$('#fin').style.display='none';
   if(e&&mode==='story'&&SV&&SV.diff==='easy'){u.hp=Math.round(u.hp*.85);u.atk=Math.round(u.atk*.85);u.mag=Math.round(u.mag*.85)}
   if(o.t===PT&&mode==='story'&&SV&&!o.esc){normSV(SV);const L0=SV.lvs[o.n],pv=Math.max(o.plv||0,ST.plv||0),L=L0&&L0.lv>=pv?L0:(pv?{lv:pv,exp:0}:L0);if(L&&L.lv>u.lv){const n=L.lv-u.lv;u.lv=L.lv;u.hp+=4*n;u.atk+=2*n;u.def+=n;u.mag+=2*n}if(L)u.exp=L.lv>=u.lv?L.exp:0}
   u.lv0=u.lv;u.arm=DEFARM[c];u.bdef=u.def-ARM[DEFARM[c]].d;
-  if(o.sk2)u.sk.push(...o.sk2);for(const k of INNATE[o.n]||[])if(!u.sk.includes(k))u.sk.push(k);if(e&&SPJ.includes(o.c))for(const k of JOBSK[o.c])if(!u.sk.includes(k))u.sk.push(k);u.unlA=o.unlA;{const lp=(o.lvp||0)+(e&&ST.elv?ST.elv:0)+(e&&mode==='story'&&SV&&SV.ng?SV.ng*4:0);if(lp){u.lv+=lp;u.hp+=4*lp;u.atk+=2*lp;u.def+=lp;u.mag+=2*lp}}u.duel=o.duel;u.unl=o.unl;u.rec=!!o.rec;if(ST.tour&&o.t===PT&&!u.sk.includes('kanyu'))u.sk.push('kanyu');u.boss=!!o.boss;if(e&&c==='onmy'&&!o.boss)u.sk=u.sk.filter(k=>k==='shikigami'||k==='kekkai');if(o.t===PT&&!o.esc)for(const k of JOBSK[c]||[])if(!u.sk.includes(k))u.sk.push(k);u.loot=!!o.loot;u.acc=o.acc||null;
+  if(o.sk2)u.sk.push(...o.sk2);for(const k of INNATE[o.n]||[])if(!u.sk.includes(k))u.sk.push(k);if(e&&SPJ.includes(o.c))for(const k of JOBSK[o.c])if(!u.sk.includes(k))u.sk.push(k);u.unlA=o.unlA;{const lp=(o.lvp||0)+(e&&ST.elv?ST.elv:0)+(e&&mode==='story'&&SV&&SV.ng?SV.ng*4:0);if(lp){u.lv+=lp;u.hp+=4*lp;u.atk+=2*lp;u.def+=lp;u.mag+=2*lp}}u.duel=o.duel;u.unl=o.unl;u.rec=!!o.rec;if(ST.tour&&!ST.abyss&&o.t===PT&&!u.sk.includes('kanyu'))u.sk.push('kanyu');u.boss=!!o.boss;if(e&&c==='onmy'&&!o.boss)u.sk=u.sk.filter(k=>k==='shikigami'||k==='kekkai');if(o.t===PT&&!o.esc)for(const k of JOBSK[c]||[])if(!u.sk.includes(k))u.sk.push(k);u.loot=!!o.loot;u.acc=o.acc||null;
   if(o.t===PT&&mode==='story'&&SV){normSV(SV);for(const k of SV.learn[o.n]||[])if(!u.sk.includes(k)&&SK[k]&&(SK[k].cls||[]).includes(c))u.sk.push(k);
    const id=SV.eq[o.n],it=SV.inv.find(v=>v.id===id);if(it&&!usedAcc.has(id)){u.acc=it.k;u.accId=id;usedAcc.add(id)}}
   if(u.sk.includes('tobi')){u.jp+=3;u.mv+=1}
@@ -366,10 +366,10 @@ const PSLOT=[[5,10],[6,10],[4,10],[7,10],[5,11],[6,11]],GSLOT=[[4,2],[6,2],[3,3]
 let CAND=null;function candMap(){if(CAND)return CAND;CAND={};for(const k in STAGES){const S=STAGES[k];if(!S.campaign)continue;for(const o of S.roster)if(o.t===0&&!o.esc&&!generic(o.n)&&!CAND[o.n])CAND[o.n]={c:o.c,look:o.look,set:o.set}}return CAND}
 function tourCands(){normSV(SV);const C=candMap(),out=[];for(const n in SV.lvs)if(C[n]&&!SV.dead.includes(n))out.push({n,...C[n],lv:SV.lvs[n].lv});for(const n in SV.rec)if(!SV.dead.includes(n)&&!out.some(v=>v.n===n))out.push({n,c:SV.rec[n].c,set:'t',lv:(SV.lvs[n]||{lv:2}).lv,rec:1});return out.sort((a,b)=>b.lv-a.lv)}
 let tourP=null,tourSel=[];
-function tourScr(){mode='story';show('tourScr');$('#tourParty').style.display='none';$('#tourGo').style.display='none';$('#tourList').style.display='';
+function tourScr(){mode='story';show('tourScr');$('#tourH').textContent='諸国行脚';$('#tourSp').textContent='国を選んで名のある武将に会いに行く。弱らせてから「勧誘」すると、仲間になりやすい。仲間にした武将は、物語の合戦に「援軍」として2人まで連れて行ける。';$('#tourParty').style.display='none';$('#tourGo').style.display='none';$('#tourList').style.display='';
  $('#tourList').innerHTML=PROV.map(p=>{const got=SV.rec[p.who];const img=PORT[p.who]?`<img src="${PORT[p.who]}" alt="">`:porH(p.who,'phs',1);return `<button class="tc" data-prov="${p.id}">${img}<span><b>${p.n}　${p.who}</b><small>${CL[p.c].n}　${'★'.repeat(p.tier)}${got?'　<span class="ok">仲間にした</span>':''}</small><small>${p.ds}</small></span></button>`}).join('')}
 function tourParty(){const c=tourCands();if(!tourSel.length)tourSel=c.slice(0,6).map(v=>v.n);$('#tourList').style.display='none';$('#tourParty').style.display='';$('#tourGo').style.display='';
- $('#tourParty').innerHTML=`<p class="sp"><b>${tourP.n}　${tourP.who}</b>に会いに行く。連れて行く者を6人まで選ぶ（${tourSel.length}/6）</p><div class="pk">${c.map(v=>`<button data-pk="${v.n}" class="${tourSel.includes(v.n)?'sel':''}">${v.n}<small> Lv${v.lv}${v.rec?'・客将':''}</small></button>`).join('')}</div>${c.length?'':'<p class="sp">物語で育てた武将がまだいない。先に物語を進めよう。</p>'}`}
+ $('#tourParty').innerHTML=`<p class="sp"><b>${tourP.n}　${tourP.who}</b>${tourP.abyss?'へ向かう。':'に会いに行く。'}連れて行く者を6人まで選ぶ（${tourSel.length}/6）</p><div class="pk">${c.map(v=>`<button data-pk="${v.n}" class="${tourSel.includes(v.n)?'sel':''}">${v.n}<small> Lv${v.lv}${v.rec?'・客将':''}</small></button>`).join('')}</div>${c.length?'':'<p class="sp">物語で育てた武将がまだいない。先に物語を進めよう。</p>'}`}
 function buildTour(){const c=tourCands().filter(v=>tourSel.includes(v.n)).slice(0,6);const avg=c.length?Math.round(c.reduce((a,v)=>a+v.lv,0)/c.length):2;const p=tourP;
  const ro=c.map((v,i)=>({n:v.n,c:v.c,t:0,x:PSLOT[i][0],y:PSLOT[i][1],f:0,set:v.set||'u',look:v.look,ret:1}));
  ro.push({n:p.who,c:p.c,t:1,x:5,y:1,f:2,set:'t',ret:1,rec:1,lvp:p.tier,sk2:p.sk2,hpm:1.3});p.g.forEach(([n,cl],i)=>ro.push({n,c:cl,t:1,x:GSLOT[i][0],y:GSLOT[i][1],f:2,set:'t'}));
@@ -379,10 +379,30 @@ function buildTour(){const c=tourCands().filter(v=>tourSel.includes(v.n)).slice(
  return 'tour_'+p.id}
 $('#tourList').addEventListener('click',e=>{const b=e.target.closest('[data-prov]');if(!b)return;tourP=PROV.find(p=>p.id===b.dataset.prov);tourParty()});
 $('#tourParty').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;const n=b.dataset.pk;if(tourSel.includes(n))tourSel=tourSel.filter(v=>v!==n);else if(tourSel.length<6)tourSel.push(n);tourParty()});
-$('#tourGo').onclick=()=>{if(!tourSel.length)return;const id=buildTour();winCB=()=>tourScr();mode='story';PT=0;init(id)};
-$('#tourBack').onclick=()=>{if($('#tourParty').style.display===''){tourScr();return}showTitle()};
+$('#tourGo').onclick=()=>{if(!tourSel.length)return;if(tourP&&tourP.abyss){abyssGo(abyF);return}const id=buildTour();winCB=()=>tourScr();mode='story';PT=0;init(id)};
+$('#tourBack').onclick=()=>{if($('#tourParty').style.display===''){if(tourP&&tourP.abyss)abyssScr();else tourScr();return}showTitle()};
 $('#tourBtn').onclick=()=>{SV=loadSave();if(!SV)return;normSV(SV);storyG++;hideTitle();tourScr()};
 function recChance(u,t){return Math.max(5,Math.min(95,Math.round((tourP?tourP.base:10)+70*(1-t.hp/t.mhp)+3*(u.lv-t.lv)+(t.bind?10:0))))}
+
+const BOSSES=[['板垣信方','sam',['tackle','hangeki'],'kagami'],['山本勘助','onm',['heishu'],'uchiwa'],['武田信繁','sam',['kabuto','hangeki','mikiri'],'raikiri'],['加藤段蔵','jut',['utsusemi','mikiri','dongyu'],'kongo'],['上泉信綱','ken',['hangeki','mikiri'],'muramasa'],['武田信玄','bus',['heishu','hangeki','kabuto'],'ooyoroi'],['柴田勝家','bus',['tackle','hangeki','kanabo'],'hyotan'],['上杉謙信','sam',['kuruma','hangeki','mikiri','utsusemi'],'tenka']];
+const GPOOL=[['亡者の侍','sam',['ashibarai','kabuto','hangeki','tackle']],['亡者の槍足軽','ash',['kuzushi','yaribusuma','toseki','tackle']],['亡者の弓足軽','arc',['toya','toseki','yatsukami']],['亡者の鉄砲足軽','gun',['toseki']],['亡者の忍び','nin',['kagenui','utsusemi','mikiri','ashibarai']],['亡者の僧兵','sou',[]],['亡者の鬼武者','oni',['gyoso','tackle']],['亡者の盾武者','tate',[]],['亡者の術者','jut',['dongyu']]];
+for(const[n]of BOSSES)if(PORT[n])PORT[n+'の亡霊']=PORT[n];
+let abyF=1;
+function abyssScr(){mode='story';tourP=null;show('tourScr');normSV(SV);$('#tourH').textContent='黄泉の城';$('#tourSp').textContent='死者がさまよう城。一階ごとに敵が強くなり、五階ごとに名だたる武将の亡霊が待つ。亡霊は珍しい装備を持っている。討死しても戻らないことはない。到達した五の倍数の階から、いつでも挑み直せる。';
+ $('#tourParty').style.display='none';$('#tourGo').style.display='none';$('#tourList').style.display='';const mx=SV.abyss||0,cps=[1];for(let f=6;f<=mx+1;f+=5)cps.push(f);
+ $('#tourList').innerHTML=`<p class="sp">これまでの最高到達：${mx?mx+'階':'なし'}</p>`+cps.map(f=>`<button class="tc" data-abf="${f}"><span><b>${f}階から挑む</b><small>敵のレベル目安：${f+2}${f>1?'':'　（はじめから）'}</small></span></button>`).join('')}
+function buildAbyss(f){const c=tourCands().filter(v=>tourSel.includes(v.n)).slice(0,6),mk=['A','B','C','D'][f%4];const ro=c.map((v,i)=>({n:v.n,c:v.c,t:0,x:PSLOT[i][0],y:PSLOT[i][1],f:0,set:v.set||'u',look:v.look,ret:1}));
+ const rnd=k=>{const x=Math.sin(f*97+k*13)*10000;return x-Math.floor(x)};const n=Math.min(6,3+Math.floor(f/5)),slots=[[5,1],...GSLOT,[2,1],[8,1]];
+ if(f%5===0){const b=BOSSES[(f/5-1)%BOSSES.length];ro.push({n:b[0]+'の亡霊',c:b[1],t:1,x:5,y:1,f:2,set:'t',ld:1,lvp:3+Math.floor(f/10),hpm:1.6+f*.01,sk2:b[2],acc:b[3],loot:1});}
+ for(let i=0;i<n;i++){const g=GPOOL[Math.floor(rnd(i)*GPOOL.length)],sk=g[2].filter((k,j)=>rnd(i*7+j)<.35+f*.01),sl=slots[(f%5===0?1:0)+i];if(!sl)break;ro.push({n:g[0],c:g[1],t:1,x:sl[0],y:sl[1],f:2,set:'t',sk2:sk})}
+ const id='abyss_'+f;STAGES[id]={id,tour:1,abyss:1,night:1,campaign:1,elv:f,name:'黄泉の城　第'+f+'階',year:'',map:TMAP[mk],col:['#3a78c9','#5a3a6a'],mon:['毘','亡'],rot:0,roster:ro,
+  win:{type:'leader'},cond:()=>`黄泉の城　第${f}階　勝利：亡者を全て倒す ／ 敗北：味方の全滅`,wt:()=>`第${f}階を抜けた。`,lt:()=>'一行は城の外へ逃げ出した…'};return id}
+function abyssNext(f){normSV(SV);if(f>(SV.abyss||0)){SV.abyss=f;putSave(SV)}show('tourScr');$('#tourH').textContent='黄泉の城';$('#tourParty').style.display='none';$('#tourGo').style.display='none';$('#tourList').style.display='';
+ $('#tourSp').textContent=`第${f}階を抜けた。HPと気力は次の階で元に戻る。`;$('#tourList').innerHTML=`<button class="tc" data-abn="${f+1}"><span><b>第${f+1}階へ進む</b><small>${(f+1)%5===0?'この階には亡霊が待つ':'敵がさらに強くなる'}</small></span></button><button class="tc" data-abq="1"><span><b>地上へ戻る</b><small>ここまでの経験・技・装備は残る</small></span></button>`}
+function abyssGo(f){abyF=f;const id=buildAbyss(f);winCB=()=>abyssNext(f);mode='story';PT=0;init(id)}
+$('#abyssBtn').onclick=()=>{SV=loadSave();if(!SV)return;normSV(SV);storyG++;hideTitle();tourSel=[];abyssScr()};
+$('#tourList').addEventListener('click',e=>{const a=e.target.closest('[data-abf]'),nx=e.target.closest('[data-abn]'),q=e.target.closest('[data-abq]');
+ if(a){abyF=+a.dataset.abf;tourP={n:'黄泉の城',who:'第'+abyF+'階',abyss:1};tourParty();return}if(nx){abyssGo(+nx.dataset.abn);return}if(q){abyssScr();return}});
 $('#diffSel').addEventListener('click',e=>{const b=e.target.closest('[data-diff]');if(!b||!SV)return;SV.diff=b.dataset.diff;putSave(SV);init()});
 $('#go').onclick=()=>{show('battle');$('#cond').textContent=ST.cond(PT);updTurn();
  $('.panel').style.display='';pan={x:0,y:0};requestAnimationFrame(resize);for(const u of U)u.wt=60+wgt(u)+Math.random()*10;loop(gid)};
@@ -1025,7 +1045,7 @@ async function story(){const my=++storyG;
 }
 function routeSel(){show('routeScr');for(const r of ['takeda','uesugi','uesugi2'])$(`[data-route="${r}"] .done`).style.display=SV.done[r]?'':'none';$('[data-route="uesugi2"]').style.display=SV.done.uesugi?'':'none'}
 $('#routeScr').addEventListener('click',e=>{const b=e.target.closest('[data-route]');if(b&&routeCB){const cb=routeCB;routeCB=null;cb(b.dataset.route)}});
-function updNG(){$('#tourBtn').style.display=loadSave()?'':'none';{const o=loadSave(),d=o&&o.done&&Object.keys(o.done).length;$('#ngPlus').style.display=d?'':'none';$('#ngPlus').textContent=`${((o&&o.ng)||0)+2}周目をはじめる（引き継ぎ）`}}
+function updNG(){$('#tourBtn').style.display=loadSave()?'':'none';{const o=loadSave();$('#abyssBtn').style.display=o&&o.done&&Object.keys(o.done).length?'':'none'}{const o=loadSave(),d=o&&o.done&&Object.keys(o.done).length;$('#ngPlus').style.display=d?'':'none';$('#ngPlus').textContent=`${((o&&o.ng)||0)+2}周目をはじめる（引き継ぎ）`}}
 function showTitle(){gid++;storyG++;over=false;$('#over').classList.remove('on');$('#talk').classList.remove('on');const t=$('#title');t.style.display='';t.classList.remove('off');$('#contStory').disabled=!loadSave();updNG()}
 function hideTitle(){$('#title').classList.add('off');setTimeout(()=>$('#title').style.display='none',550)}
 $('#newStory').onclick=()=>{const o=loadSave();SV=normSV({v:1,ver:2,route:null,pos:0,done:(o&&o.done)||{}});putSave(SV);hideTitle();show('none');story()};
