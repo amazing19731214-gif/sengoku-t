@@ -229,6 +229,12 @@ const SK={fire:{n:'火計',mp:12,r:[1,4]},heal:{n:'加持祈祷',mp:8,r:[0,3]},k
  mikiri:{n:'見切り',passive:1,cls:['nin','jut'],ds:'正面からの刀や槍を70%でかわす（側面・背後・術はかわせない）'},
  hyoi:{n:'憑依',mp:0,r:[1,1],ds:'隣の敵の体を奪う。自分の魂がその体に移り、兵種と体が入れ替わる（ずっとそのまま）。使うと憑依の刀は消える'},
  kanyu:{n:'勧誘',mp:0,r:[1,2],ds:'行脚で出会った武将を仲間に誘う。相手が弱っているほど成功しやすい'},
+ tsubame:{n:'燕返し',mp:5,r:[1,1],cls:['sam','ken','nin'],m:1.7,flash:1,ds:'目にも止まらぬ返し斬り（1.7倍）'},
+ mujin:{n:'無尽突き',mp:5,r:[1,2],cls:['ash','tate'],m:1.6,flash:1,ds:'槍を嵐のように突き込む（1.6倍）'},
+ sandan:{n:'三段撃ち',mp:6,r:[2,5],cls:['gun'],m:1.8,ranged:1,flash:1,ds:'構え直す暇も与えず撃ち続ける（1.8倍）'},
+ ryusei:{n:'流星射ち',mp:5,r:[2,6],cls:['arc'],m:1.6,ranged:1,flash:1,ds:'天から降るような一矢（1.6倍・遠くまで届く）'},
+ kishin:{n:'鬼神斬り',mp:6,r:[1,1],cls:['oni','bus'],m:1.8,eff:'push',flash:1,ds:'鬼神のごとき一撃で吹き飛ばす（1.8倍）'},
+ raikou:{n:'雷光',mp:6,r:[1,4],cls:['onm','sou','jut','onmy'],flash:1,fmag:1,ds:'天から雷を落とす術（魔力で威力が決まる）'},
  heishu:{n:'兵種組み',mp:6,r:[0,0],ds:'周り2マスの味方の手番を早める（村上義清の技）'},
  kuruma:{n:'車懸り',mp:8,r:[1,1],m:1,ds:'斬りかかると、敵の隣にいる味方が次々と新手で攻めかかる（各0.6倍）'},
  teate:{n:'手当',mp:0,r:[0,1],ds:'自分か隣の味方の傷を手当てする'}};
@@ -338,7 +344,8 @@ const UNLK={ken:'物語で剣豪（上泉信綱・山本勘助）を退けると
 function skHow(k){const S=SK[k],out=[];const jobs=Object.keys(JOBSK).filter(j=>JOBSK[j].includes(k));if(jobs.length)out.push(jobs.map(j=>CNA[j]).join('・')+'になると使える');
  if(CHAR_SK[k])out.push(CHAR_SK[k]);
  if(S.cls){const who=S.cls.map(c=>CNA[c]).join('・');
-  if(k==='yatsukami')out.push('受けて覚える：'+who+'が、一つの合戦で矢や石を2回受けて生き残る');
+  if(S.flash)out.push('閃く：'+who+'が敵を攻撃しているとき、まれに閃く（強い敵ほど閃きやすい）');
+  else if(k==='yatsukami')out.push('受けて覚える：'+who+'が、一つの合戦で矢や石を2回受けて生き残る');
   else if(k==='utsusemi'||k==='mikiri')out.push('見て覚える：'+who+'が、この技を持つ敵に攻撃をかわされる');
   else if(k==='nagekaeshi')out.push('受けて覚える：'+who+'が、敵に投げ返されて生き残る');
   else if(k==='hangeki')out.push('受けて覚える：'+who+'が、敵の反撃を受けて生き残る');
@@ -348,7 +355,7 @@ function guideHTML(t){if(t==='job'){return [...JOBS,'onmy'].map(k=>{const c=CL[k
   return `<div class="gc"><h4>${c.n}<small>${WPN[k][0]}・${ARM[DEFARM[k]].n}</small></h4><p>${CDESC[k]||''}</p><p class="st">HP${c.hp}　攻${c.atk}　防${c.def}　魔${c.mag}　速${c.spd}　移動${c.mv}　跳躍${c.jp}　射程${c.r[0]===c.r[1]?c.r[0]:c.r[0]+'〜'+c.r[1]}　重さ${WPN[k][1]+ARM[DEFARM[k]].w}</p><p><span class="tg">なり方</span>${req}</p>${sk.length?`<p><span class="tg">最初から使える技</span>${sk.map(x=>SK[x].n).join('・')}</p>`:''}</div>`}).join('')}
  const grp=[['攻撃の技',k=>SK[k].m&&!SK[k].passive],['術・補助の技',k=>!SK[k].m&&!SK[k].passive],['受け身の技（自動で発動）',k=>SK[k].passive]];
  return '<p style="font-size:13px;color:#cfc6b2">Lv（レベル）は戦うたびに上がり、HP+4・攻+2・防+1・魔+2ずつ伸びる。技は「受けて覚える」が基本で、受けたあとその合戦に勝つと身につく。味方どうしの稽古（味方に技を使う）でも覚えられる。</p>'+grp.map(([h,f])=>`<div class="gh">${h}</div>`+Object.keys(SK).filter(k=>f(k)).map(k=>{const S=SK[k];const meta=S.passive?'':`気力${S.mp||0}　${S.r[1]===0?'自分の周り':'射程'+(S.r[0]===S.r[1]?S.r[0]:S.r[0]+'〜'+S.r[1])}`;
-  return `<div class="gc"><h4>${S.n}<small>${meta}</small></h4><p>${S.ds||SKDS2[k]||''}</p>${skHow(k).map(x=>`<p><span class="tg">${/^(受けて|見て)/.test(x)?'覚え方':'使える人'}</span>${x.replace(/^(受けて覚える|見て覚える)：/,'')}</p>`).join('')}</div>`}).join('')).join('')}
+  return `<div class="gc"><h4>${S.n}<small>${meta}</small></h4><p>${S.ds||SKDS2[k]||''}</p>${skHow(k).map(x=>`<p><span class="tg">${/^(受けて|見て|閃く)/.test(x)?'覚え方':'使える人'}</span>${x.replace(/^(受けて覚える|見て覚える|閃く)：/,'')}</p>`).join('')}</div>`}).join('')).join('')}
 let gTab='job';function openGuide(){$('#guide').classList.add('on');drawGuide()}function drawGuide(){$('#gBody').innerHTML=guideHTML(gTab);for(const b of document.querySelectorAll('#guide [data-gt]'))b.classList.toggle('sel',b.dataset.gt===gTab)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-guide]')){e.preventDefault();openGuide();return}const g=e.target.closest('#guide [data-gt]');if(g){gTab=g.dataset.gt;drawGuide();$('#guide').scrollTop=0}});
 $('#gClose').onclick=()=>$('#guide').classList.remove('on');
@@ -1092,6 +1099,7 @@ function dirInfo(d,ax,ay){const dx=ax-d.x,dy=ay-d.y,L=Math.hypot(dx,dy)||1,[fx,f
 function forecast(a,ax,ay,t,ac,rng){
  const sm=SK[ac]&&SK[ac].m;if(sm){const f=forecast(a,ax,ay,t,'atk',rng||SK[ac].ranged);if(f.sh)return f;f.amt=Math.max(1,Math.round(f.amt*sm));if(SK[ac].hitb)f.hit=Math.min(99,f.hit+SK[ac].hitb);return f}
  if(ac==='heishu')return{amt:0,hit:100,buff:1};
+ if(ac==='raikou')return{amt:Math.max(1,Math.round(a.mag*1.7-t.res*.6)),hit:90};
  if(ac==='shikigami')return{amt:Math.max(1,Math.round(a.mag*1.35-t.res*.6)),hit:92};
  if(ac==='katatagae')return{amt:0,hit:100,ward:1};
  if(ac==='tonan')return{amt:0,hit:100,wind:1};
@@ -1124,13 +1132,17 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 function addLoot(t){const k=(SV&&SV.ng?'ng'+SV.ng+':':'')+ST.id+':'+t.rid+':'+t.acc;if(!RW.it.some(v=>v.key===k))RW.it.push({key:k,k:t.acc})}
 function xpm(u,t){return Math.min(2.5,Math.max(.5,1+.25*(t.lv-u.lv)))}
 async function gainExp(u,n,quiet,tag){u.exp+=n;if(!quiet)pop(u,'経験+'+n+(tag||''),tag==='（格上）'?'#ffe08a':'#bfe6ff');while(u.exp>=100){u.exp-=100;u.lv++;u.mhp+=4;u.hp+=4;u.atk+=2;u.def+=1;u.mag+=2;if(u.batk!==undefined){u.batk+=2;u.bdef+=1;u.bmhp+=4}pop(u,'LEVEL UP!','#9fd8ff');await sleep(500)}}
-async function perform(u,ac,tx,ty){const drilled=[];
+function tryFlash(u,ac,tx,ty){if(ac!=='atk'||mode!=='story'||!SV||u.team!==PT||(ST&&ST.train&&false))return null;const t=unitAt(tx,ty);if(!t||t.team===u.team||!t.alive)return null;
+ const ch=Math.max(2,Math.min(15,4+2*(t.lv-u.lv)));if(Math.random()*100>=ch)return null;
+ const pool=Object.keys(SK).filter(k=>{const S=SK[k];return S.cls&&S.cls.includes(u.c)&&!S.passive&&!S.area&&(S.m||S.fmag)&&!u.sk.includes(k)&&!RW.sk.some(v=>v[0]===u.name&&v[1]===k)&&inRange(u,u.x,u.y,tx,ty,k)});if(!pool.length)return null;
+ const fo=pool.filter(k=>SK[k].flash),L=fo.length&&Math.random()<.6?fo:pool;return L[Math.floor(Math.random()*L.length)]}
+async function perform(u,ac,tx,ty){const drilled=[];let flashed=false;{const fk=tryFlash(u,ac,tx,ty);if(fk){ac=fk;flashed=true;u.sk.push(fk);RW.sk.push([u.name,fk]);pop(u,'💡','#ffe58a');toast(`💡 ${u.name}は『${SK[fk].n}』を閃いた！`);await sleep(550)}}
  cur0=u;const phys=ac==='atk'||!!(SK[ac]&&SK[ac].m);
  if(ac==='steal'){const t=unitAt(tx,ty);u.f=faceTo(u.x,u.y,tx,ty);const dx=tx-u.x,dy=ty-u.y;await tween(200,p=>{const q=Math.sin(Math.PI*p)*.3;u.ox=dx*q;u.oy=dy*q});u.ox=u.oy=0;
   if(t&&t.acc){const n=ACC[t.acc].n;if(mode==='story')addLoot(t);t.acc=null;rdef(t);pop(t,n+'を盗んだ','#ffe58a');toast(`${u.name}は${t.name}の${n}を盗んだ（勝てば入手）`)}
   await sleep(650);return}
  if(tx!==u.x||ty!==u.y)u.f=faceTo(u.x,u.y,tx,ty);
- const tg=targetsOf(ac,tx,ty);cur0=null;if(ac!=='atk')u.mp-=SK[ac].mp;
+ const tg=targetsOf(ac,tx,ty);cur0=null;if(ac!=='atk'&&!flashed)u.mp-=SK[ac].mp;
  if(phys&&u.c!=='arc'&&u.c!=='gun'&&!(SK[ac]&&SK[ac].ranged)){const dx=tx-u.x,dy=ty-u.y;await tween(220,p=>{const s=Math.sin(Math.PI*p)*.35;u.ox=dx*s;u.oy=dy*s});u.ox=u.oy=0}
  else if(phys||ac==='fire'){if(u.c==='gun'&&phys&&ac!=='toseki')fx.push({k:'smoke',x:u.x,y:u.y,t0:performance.now()});const f={k:ac==='toseki'?'stone':phys?(u.c==='gun'?'bullet':'arrow'):'ball',a:[u.x,u.y,H[u.y][u.x]+1.6],b:[tx,ty,H[ty][tx]+.8],p:0};fx.push(f);await tween(phys?(u.c==='gun'?140:300):420,p=>f.p=p);fx.splice(fx.indexOf(f),1);
   if(ac==='fire')fx.push({k:'burst',t:aoe(tx,ty),t0:performance.now()})}
@@ -1160,7 +1172,7 @@ async function perform(u,ac,tx,ty){const drilled=[];
   if(Math.random()*100<f.hit){t.hp=drill?Math.max(1,t.hp-f.amt):Math.max(0,t.hp-f.amt);if(drill){drilled.push(t);setTimeout(()=>pop(t,'稽古 経験+'+Math.round(10*xpm(t,u)),'#9cd8ae'),200)}t.hurt=performance.now();pop(t,f.amt+(f.dn&&f.dn!=='正面'?' '+f.dn+'!':''),f.dn==='背後'?'#ffd56a':'#fff');
    if(shot&&t.hp>0&&t!==u&&mode==='story'&&t.team===PT&&SK.yatsukami.cls.includes(t.c)&&!t.sk.includes('yatsukami')&&!RW.sk.some(v=>v[0]===t.name&&v[1]==='yatsukami')){t.shotN=(t.shotN||0)+1;if(t.shotN>=2){RW.sk.push([t.name,'yatsukami']);toast(`${t.name}は飛んでくる${stone?'石':'矢'}を見切った——『矢掴み』のコツをつかんだ`)}}
    const S=SK[ac];if(S&&S.m&&t.hp>0){pop(t,S.n,'#ffd56a');
-    if(S.cls&&mode==='story'&&t.team===PT&&t!==u&&S.cls.includes(t.c)&&!t.sk.includes(ac)&&!RW.sk.some(v=>v[0]===t.name&&v[1]===ac)){RW.sk.push([t.name,ac]);toast(`${t.name}は『${S.n}』のコツをつかんだ`)}
+    if(S.cls&&mode==='story'&&t.team===PT&&t!==u&&S.cls.includes(t.c)&&!S.flash&&!t.sk.includes(ac)&&!RW.sk.some(v=>v[0]===t.name&&v[1]===ac)){RW.sk.push([t.name,ac]);toast(`${t.name}は『${S.n}』のコツをつかんだ`)}
     if(S.eff==='delay'){t.wt+=35}
     if(S.eff==='break'){t.bdef-=3;rdef(t);setTimeout(()=>pop(t,'防−3','#ffb0a0'),300)}
     if(S.eff==='bind'){t.bind=1}
@@ -1301,7 +1313,7 @@ function setHL(){
   if(pend&&act==='fire')for(const[a,b]of aoe(pend[0],pend[1]))HL.set(key(a,b),'rgba(255,160,40,.6)')}
 }
 function validT(x,y){if(!inRange(cur,cur.x,cur.y,x,y,act))return false;const t=unitAt(x,y);
- if(act==='atk')return !!t&&t.team!==cur.team;if(SK[act]&&SK[act].m)return !!t&&t!==cur;if(act==='steal')return !!t&&t.team!==cur.team&&!!t.acc&&t.loot;if(act==='heishu'||act==='kekkai'||act==='tonan'||(SK[act]&&SK[act].area))return x===cur.x&&y===cur.y;if(act==='shikigami'||act==='chohatsu')return !!t&&t.team!==cur.team;if(act==='kanyu')return !!t&&t.rec&&t.alive;if(act==='hyoi')return !!t&&t.alive&&t.team!==cur.team&&!t.boss&&!t.leader&&!t.esc;if(act==='hachijin')return targetsOf('hachijin',x,y).length>0;if(act==='heal'||act==='teate'||act==='katatagae')return !!t&&t.team===cur.team;return targetsOf('fire',x,y).length>0}
+ if(act==='atk')return !!t&&t.team!==cur.team;if(SK[act]&&SK[act].m)return !!t&&t!==cur;if(act==='steal')return !!t&&t.team!==cur.team&&!!t.acc&&t.loot;if(act==='heishu'||act==='kekkai'||act==='tonan'||(SK[act]&&SK[act].area))return x===cur.x&&y===cur.y;if(act==='shikigami'||act==='raikou'||act==='chohatsu')return !!t&&t.team!==cur.team;if(act==='kanyu')return !!t&&t.rec&&t.alive;if(act==='hyoi')return !!t&&t.alive&&t.team!==cur.team&&!t.boss&&!t.leader&&!t.esc;if(act==='hachijin')return targetsOf('hachijin',x,y).length>0;if(act==='heal'||act==='teate'||act==='katatagae')return !!t&&t.team===cur.team;return targetsOf('fire',x,y).length>0}
 const btn=(a,l,dis,cls)=>`<button data-a="${a}"${dis?' disabled':''}${cls?` class="${cls}"`:''}>${l}</button>`;
 function ui(){
  const c=$('#cmds'),u=cur,m=$('#msg');let h='',msg='';
