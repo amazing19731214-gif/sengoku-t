@@ -47,6 +47,7 @@ button{font:700 15px "Noto Sans JP",sans-serif;min-height:46px;border-radius:10p
 button:disabled{opacity:.32;cursor:default}
 button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
 .waiting{grid-column:1/-1;color:var(--mute);font-size:14px;padding:12px 4px}
+#train{background:#3a5a48;line-height:1.2}#train small{display:block;font-size:11px;opacity:.85}
 .tc{display:flex;gap:10px;align-items:center;background:#efe6d2;color:#2a2420;border-radius:12px;padding:10px;margin:8px 0;width:100%;text-align:left;border:0}.tc img,.tc .phs{width:56px;height:56px;border-radius:8px;object-fit:cover;flex:none}.tc b{font:800 17px 'Shippori Mincho B1',serif}.tc small{display:block;font-size:12px;color:#5a4e42;line-height:1.5}.tc .ok{color:#2a7a4a;font-weight:800}
 .pk{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pk button{min-height:40px;padding:4px 10px;background:#2a3a31;font-size:14px}.pk button.sel{background:#b3263b}
 #guide{position:fixed;inset:0;z-index:60;display:none;background:#050806e6;overflow-y:auto;-webkit-overflow-scrolling:touch}#guide.on{display:block}
@@ -160,7 +161,7 @@ button:focus-visible{outline:3px solid #f0d27a;outline-offset:2px}
 <div class="sides"><button class="side s0" data-side="0"><span class="mon">毘</span><img src="assets/p_kenshin.jpg" alt=""><span class="tx"><b>上杉軍</b><small>総大将　上杉謙信</small><em>勝利：武田信玄を討ち取る</em></span></button>
 <button class="side s1" data-side="1"><span class="mon">風</span><img src="assets/p_shingen.jpg" alt=""><span class="tx"><b>武田軍</b><small>総大将　武田信玄</small><em>勝利：上杉謙信を討ち取る</em></span></button></div></section>
 <section class="scr" id="prepScr" style="display:none"><h2 class="sh" id="prepH"></h2><p class="sp" id="prepCond" style="color:#f0d27a"></p><div class="rwi" id="prepRw"></div><div class="seg diff" id="diffSel"><button data-diff="normal">ふつう</button><button data-diff="easy">やさしい</button></div><p class="sp">武将ごとに兵種を変えられる（ジョブチェンジ）。覚えた技は、使える兵種のときだけ使える。物語では、討死した武将は勝っても二度と戻らない（このあと話に出てくる者と村上義清は「退却」で済む）。<button class="gbtn" data-guide>兵種と技の説明を見る</button></p><div class="prep" id="prep"></div>
-<div class="pfoot"><button id="back">陣営を選び直す</button><button class="sortie" id="go">出陣</button></div></section>
+<div class="pfoot"><button id="train" style="display:none"></button><button id="back">陣営を選び直す</button><button class="sortie" id="go">出陣</button></div></section>
 <div class="wrap" id="battle" style="display:none">
 <header><h1>戦国タクティクス</h1><span class="sub" id="cond"></span><span class="turn" id="turn"></span></header>
 <div id="order"></div>
@@ -276,7 +277,7 @@ function rc(x,y){return rot===0?[x,y]:rot===1?[N-1-y,x]:rot===2?[N-1-x,N-1-y]:[y
 function proj(x,y,z){const[a,b]=rc(x,y);return[400+(a-b)*TW,96+(a+b)*TH-z*ZH]}
 
 function init(id){$('#fin').style.display='none';
- if(id)ST=STAGES[id];ST.achv=false;ST.fin=false;ST.recOK=null;
+ if(id)ST=STAGES[id];ST.achv=false;ST.fin=false;ST.recOK=null;if(REC[ST.id]&&!ST.tour){ST.rec=REC[ST.id];ST.elv=ST.rec-2;ST.plv=0}
  RW={sk:[],it:[]};gid++;over=false;fx=[];pops=[];HL=new Map();pend=null;inspect=null;clock=0;$('#over').classList.remove('on');
  loadMap(ST.map);cv.style.filter=ST.night?'brightness(.72) saturate(.75) hue-rotate(-12deg)':'';TEAM[0]=ST.col[0];TEAM[1]=ST.col[1];MON[0]=ST.mon[0];MON[1]=ST.mon[1];
  rot=ST.rot!==undefined?ST.rot:(PT?2:0);DG=ST.win.goal?distField(ST.win.goal[0],ST.win.goal[1]):null;
@@ -290,9 +291,9 @@ function init(id){$('#fin').style.display='none';
   if(o.ld){u.hp+=e&&bon?24:8;u.atk+=e&&bon?4:2;u.def+=e&&bon?2:1}
   if(e){const named=!/の|野伏り|村人/.test(o.n);u.lv+=(o.ld||named?1:0)+(bon?(o.ld?2:1):0);if(named&&!o.ld){u.hp+=4;u.atk+=1}}
   if(e&&mode==='story'&&SV&&SV.diff==='easy'){u.hp=Math.round(u.hp*.85);u.atk=Math.round(u.atk*.85);u.mag=Math.round(u.mag*.85)}
-  if(o.t===PT&&mode==='story'&&SV&&!o.esc){normSV(SV);const L0=SV.lvs[o.n],pv=Math.max(o.plv||0,ST.plv||0),L=L0&&L0.lv>=pv?L0:(pv?{lv:pv,exp:0}:L0);if(L&&L.lv>u.lv){const n=L.lv-u.lv;u.lv=L.lv;u.hp+=4*n;u.atk+=2*n;u.def+=n;u.mag+=2*n}if(L)u.exp=L.lv>=u.lv?L.exp:0}
+  if(o.t===PT&&mode==='story'&&SV&&!o.esc){normSV(SV);const L0=SV.lvs[o.n],pv=Math.max(o.plv||0,ST.plv||0,ST.rec&&!L0?ST.rec-1:0,ST.rec&&L0?ST.rec-4:0),L=L0&&L0.lv>=pv?L0:(pv?{lv:pv,exp:0}:L0);if(L&&L.lv>u.lv){const n=L.lv-u.lv;u.lv=L.lv;u.hp+=4*n;u.atk+=2*n;u.def+=n;u.mag+=2*n}if(L)u.exp=L.lv>=u.lv?L.exp:0}
   u.lv0=u.lv;u.arm=DEFARM[c];u.bdef=u.def-ARM[DEFARM[c]].d;
-  if(o.sk2)u.sk.push(...o.sk2);for(const k of INNATE[o.n]||[])if(!u.sk.includes(k))u.sk.push(k);if(e&&SPJ.includes(o.c))for(const k of JOBSK[o.c])if(!u.sk.includes(k))u.sk.push(k);u.unlA=o.unlA;{const lp=(o.lvp||0)+(e&&ST.elv?ST.elv:0)+(e&&mode==='story'&&SV&&SV.ng?SV.ng*4:0);if(lp){u.lv+=lp;u.hp+=4*lp;u.atk+=2*lp;u.def+=lp;u.mag+=2*lp}}u.duel=o.duel;u.unl=o.unl;u.rec=!!o.rec;if(ST.tour&&!ST.abyss&&o.t===PT&&!u.sk.includes('kanyu'))u.sk.push('kanyu');u.boss=!!o.boss;if(e&&c==='onmy'&&!o.boss)u.sk=u.sk.filter(k=>k==='shikigami'||k==='kekkai');if(o.t===PT&&!o.esc)for(const k of JOBSK[c]||[])if(!u.sk.includes(k))u.sk.push(k);u.loot=!!o.loot;u.acc=o.acc||null;
+  if(o.sk2)u.sk.push(...o.sk2);for(const k of INNATE[o.n]||[])if(!u.sk.includes(k))u.sk.push(k);if(e&&SPJ.includes(o.c))for(const k of JOBSK[o.c])if(!u.sk.includes(k))u.sk.push(k);u.unlA=o.unlA;{const lp=(o.lvp||0)+(e&&ST.elv?ST.elv:0)+(e&&mode==='story'&&SV&&SV.ng?SV.ng*4:0);if(lp){u.lv+=lp;u.hp+=4*lp;u.atk+=2*lp;u.def+=lp;u.mag+=2*lp}}u.duel=o.duel;u.unl=o.unl;u.rec=!!o.rec;if(ST.tour&&!ST.abyss&&!ST.train&&o.t===PT&&!u.sk.includes('kanyu'))u.sk.push('kanyu');u.boss=!!o.boss;if(e&&c==='onmy'&&!o.boss)u.sk=u.sk.filter(k=>k==='shikigami'||k==='kekkai');if(o.t===PT&&!o.esc)for(const k of JOBSK[c]||[])if(!u.sk.includes(k))u.sk.push(k);u.loot=!!o.loot;u.acc=o.acc||null;
   if(o.t===PT&&mode==='story'&&SV){normSV(SV);for(const k of SV.learn[o.n]||[])if(!u.sk.includes(k)&&SK[k]&&(SK[k].cls||[]).includes(c))u.sk.push(k);
    const id=SV.eq[o.n],it=SV.inv.find(v=>v.id===id);if(it&&!usedAcc.has(id)&&ACC[it.k]){u.acc=it.k;u.accId=id;usedAcc.add(id)}}
   if(u.acc&&ACC[u.acc]&&ACC[u.acc].sk&&SK[ACC[u.acc].sk]&&!u.sk.includes(ACC[u.acc].sk))u.sk.push(ACC[u.acc].sk);
@@ -304,7 +305,7 @@ const show=id=>{for(const k of ['sideScr','prepScr','battle','routeScr','tourScr
 const NAMES=['上杉','武田'],CHIEF=['上杉謙信','武田信玄'];
 function prep(){phase='prep';cur=null;show('prepScr');
  $('#prepH').textContent='編成　'+(ST.campaign?ST.name:NAMES[PT]+'軍');$('#prepCond').innerHTML=ST.cond(PT).replace('　','<br>')+(mode==='story'&&SV&&SV.ng?`<br><small>${SV.ng+1}周目：敵が${SV.ng*4}レベル強くなっている</small>`:'');
- $('#back').textContent=mode==='story'?'タイトルへ':'陣営を選び直す';
+ $('#back').textContent=mode==='story'?'タイトルへ':'陣営を選び直す';{const tb=$('#train');if(tb){const ok=mode==='story'&&ST.rec&&!ST.tour;tb.style.display=ok?'':'none';if(ok){const pl=U.filter(u=>u.team===PT&&!u.esc),av=Math.round(pl.reduce((a,u)=>a+u.lv,0)/Math.max(1,pl.length));tb.innerHTML=`修行で鍛える<small>推奨Lv${ST.rec}・味方平均Lv${av}</small>`}}}
  const dv=$('#diffSel');dv.style.display=mode==='story'?'':'none';for(const b of dv.querySelectorAll('button'))b.classList.toggle('sel',((SV&&SV.diff)||'normal')===b.dataset.diff);
 const es=U.filter(u=>u.team===PT&&u.esc),story=mode==='story'&&SV;if(story){normSV(SV);let ch=0;for(const u of U)if(u.team===PT&&u.job)for(const k of JOBS)if(k!==u.c0&&meets(u,k)){const a=SV.jobOK[u.name]||(SV.jobOK[u.name]=[]);if(!a.includes(k)){a.push(k);ch=1}}if(ch)putSave(SV)}
  {const en=U.filter(u=>u.team!==PT);let h='';
@@ -407,6 +408,15 @@ function abyssGo(f){abyF=f;const id=buildAbyss(f);winCB=()=>abyssNext(f);mode='s
 $('#abyssBtn').onclick=()=>{SV=loadSave();if(!SV)return;normSV(SV);storyG++;hideTitle();tourSel=[];abyssScr()};
 $('#tourList').addEventListener('click',e=>{const a=e.target.closest('[data-abf]'),nx=e.target.closest('[data-abn]'),q=e.target.closest('[data-abq]');
  if(a){abyF=+a.dataset.abf;tourP={n:'黄泉の城',who:'第'+abyF+'階',abyss:1};tourParty();return}if(nx){abyssGo(+nx.dataset.abn);return}if(q){abyssScr();return}});
+
+let trainBack=null;
+function buildTrain(){const sid=ST.id,rec=ST.rec,ps=U.filter(u=>u.team===PT&&!u.esc).slice(0,6),eset=ps[0]&&ps[0].set==='t'?'u':'t',seed=Date.now()%9973;
+ const ro=ps.map((u,i)=>({n:u.name,c:u.c0||u.c,t:0,x:PSLOT[i][0],y:PSLOT[i][1],f:0,set:u.set,look:u.look,ret:1}));
+ const pool=[['腕試しの侍','sam',['ashibarai','kabuto','hangeki']],['腕試しの槍足軽','ash',['kuzushi','toseki','tackle']],['腕試しの弓足軽','arc',['toya','toseki']],['腕試しの忍び','nin',['kagenui','mikiri']],['腕試しの鎧武者','bus',['tackle']]];
+ const n=Math.min(6,ps.length+(rec>12?1:0)),sl=[[5,1],...GSLOT,[2,1]];for(let i=0;i<n;i++){const g=pool[(seed+i*7)%pool.length];ro.push({n:g[0],c:g[1],t:1,x:sl[i][0],y:sl[i][1],f:2,set:eset,sk2:g[2].filter((k,j)=>((seed>>j)+i)%3===0)})}
+ const id='train_'+sid;STAGES[id]={id,tour:1,train:1,campaign:1,rec,elv:rec-3,name:'修行（'+STAGES[sid].name+'に向けて）',year:'',map:TMAP[['A','B','C','D'][seed%4]],col:[TEAM[0],'#6b5a2a'],mon:[MON[0],'修'],rot:0,roster:ro,
+  win:{type:'leader'},cond:()=>`修行　勝利：腕試しの相手を全て倒す ／ 敗北：味方の全滅（負けても失うものはない）`,wt:()=>'よい修行になった。',lt:()=>'まだまだ修行が足りぬ…'};return [id,sid]}
+$('#train').onclick=()=>{if(!ST||!ST.rec)return;const[id,sid]=buildTrain();const back=winCB;winCB=null;trainBack=()=>{winCB=back;trainBack=null;init(sid)};winCB=()=>{const b=trainBack;if(b)b()};init(id)};
 $('#diffSel').addEventListener('click',e=>{const b=e.target.closest('[data-diff]');if(!b||!SV)return;SV.diff=b.dataset.diff;putSave(SV);init()});
 $('#go').onclick=()=>{show('battle');$('#cond').textContent=ST.cond(PT);updTurn();
  $('.panel').style.display='';pan={x:0,y:0};requestAnimationFrame(resize);for(const u of U)u.wt=60+wgt(u)+Math.random()*10;loop(gid)};
@@ -1029,6 +1039,7 @@ function talk(lines){return new Promise(res=>{let i=0,done=false;const T=$('#tal
   else{C.classList.remove('on');B.className='tbox on';B.style.borderTopColor=spkCol(l[0]);B.classList.toggle('has-big',!!PORT[l[0]]);B.innerHTML=`${PORT[l[0]]?`<img class="big" src="${PORT[l[0]]}" alt="">`:''}<div class="who">${porH(l[0],'tp')}<b>${l[0]}</b></div><p>「${l[1]}」</p><span class="nx">▼</span>`}};
  T.onclick=()=>{if(!T.busy)step()};$('#tskip').onclick=e=>{e.stopPropagation();i=lines.length;step()};step()})}
 const SKEY='sengoku-t-story-v1';
+const REC={sorajiro:5,echigo:5,hachiman_t:7,hachiman_u:7,araijo_t:9,araijo_u:9,asahi_t:11,saigawa_u:11,katsurayama_t:13,uenohara_u:13,hachimanbara_t:15,hachimanbara_u:15,honjin_t:17,honjin_u:17,kiri_t:19,karasawa:19,tedori:21,otate:23,uozu:25};
 const PROT=['村上義清','山本寺定長','宇佐美定満'];
 function futureSpeakers(){const set=new Set();if(!SV)return set;const add=l=>{for(const st of l)if(st[0]==='scene')for(const ln of SCENES[st[1]]||[])if(typeof ln[0]==='string'&&!['@','*','!'].includes(ln[0]))set.add(ln[0])};
  if(!SV.route){add(COMMON.slice(SV.pos+1));for(const r in ROUTE)add(ROUTE[r])}else{add(ROUTE[SV.route].slice(SV.pos+1));if(SV.route==='uesugi')add(ROUTE.uesugi2)}return set}
@@ -1229,7 +1240,7 @@ function commitRW(){if(!SV)return [];normSV(SV);const out=[];
   const sd={n:`${v.name}の魂刀`,atk:Math.min(8,2+Math.floor(v.lv/3)),hp:Math.min(24,v.lv*2),w:2};if(pick)sd.sk=pick;const k='soul_'+v.name;ACC[k]=sd;SV.inv.push({id:'soul:'+v.name,k,sd});out.push(`${v.name}の魂が一振りの刀に宿った：「${sd.n}」（${accDs(k)}）`)}
  RW={sk:[],it:[]};putSave(SV);return out}
 function endBattle(r){over=true;$('#fin').style.display='none';$('#toast').classList.remove('on');const st=mode==='story',w=r==='win';const gain=st&&w?commitRW():[];if(!(st&&w))RW={sk:[],it:[]};$('#ovr').innerHTML=gain.map(g=>`<div>${g}</div>`).join('');$('#ovr').style.display=gain.length?'':'none';$('#ovt').textContent=w?'勝ち戦':'負け戦';$('#ovp').textContent=(w?ST.wt:ST.lt)(PT);
- $('#next').style.display=st&&w?'':'none';$('#retry').style.display=st&&w?'none':'';$('#retry').textContent=st?'やり直す':'もう一度';
+ $('#next').style.display=(st&&w)||(ST&&ST.train)?'':'none';$('#next').textContent=ST&&ST.train?'修行を終える':'次へ';$('#retry').style.display=st&&w&&!ST.train?'none':'';$('#retry').textContent=ST&&ST.train?'もう一度修行':st?'やり直す':'もう一度';
  $('#reside').style.display=st?'none':'';$('#toTitle').style.display=st&&w?'none':'';$('#over').classList.add('on');ui()}
 async function loop(g){
  await sleep(300);
