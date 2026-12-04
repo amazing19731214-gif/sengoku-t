@@ -1076,7 +1076,7 @@ function hideTitle(){$('#title').classList.add('off');setTimeout(()=>$('#title')
 $('#newStory').onclick=()=>{const o=loadSave();SV=normSV({v:1,ver:2,route:null,pos:0,done:(o&&o.done)||{}});putSave(SV);hideTitle();show('none');story()};
 $('#contStory').onclick=()=>{SV=loadSave();if(!SV)return;normSV(SV);if(!SV.ver){if(SV.route&&SV.pos>=6)SV.pos=({6:15,7:16,8:17,9:21,10:22})[SV.pos]??SV.pos;SV.ver=2;putSave(SV)}hideTitle();show('none');story()};
 $('#ngPlus').onclick=()=>{const o=loadSave();if(!o)return;normSV(o);if(!confirm(`今のレベル・技・装備・兵種を引き継いで、${(o.ng||0)+2}周目を最初から始めます。敵も強くなります。今の物語の進み具合は消えますが、よろしいですか？`))return;
- SV=normSV({v:1,ver:2,route:null,pos:0,done:o.done||{},diff:o.diff,ng:(o.ng||0)+1,lvs:o.lvs,learn:o.learn,inv:o.inv,eq:o.eq,got:[],job:o.job,jobOK:o.jobOK,unl:o.unl});putSave(SV);hideTitle();show('none');story()};
+ SV=normSV({v:1,ver:2,route:null,pos:0,done:o.done||{},diff:o.diff,ng:(o.ng||0)+1,lvs:o.lvs,learn:o.learn,inv:o.inv,eq:o.eq,got:[],job:o.job,jobOK:o.jobOK,unl:o.unl,rec:o.rec,aid:o.aid,abyss:o.abyss,body:o.body});putSave(SV);hideTitle();show('none');story()};
 $('#freeBattle').onclick=()=>{storyG++;mode='free';hideTitle();show('sideScr')};
 $('#rTitle').onclick=showTitle;
 $('#contStory').disabled=!loadSave();updNG();
